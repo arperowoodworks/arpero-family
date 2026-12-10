@@ -194,6 +194,7 @@ body.picking #hud,body.picking #rail,body.picking #bar{display:none}
 <div id="rail" hidden></div>
 <div id="bar" hidden>
  <button class="sq" id="listBtn" aria-label="All missions"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="n" id="listN" hidden></span></button>
+ <button class="sq" id="hqBtn" aria-label="Groceries, pantry and cash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="n" id="hqN" hidden></span></button>
  <button class="big" id="newBtn">+ New mission</button>
  <button class="sq" id="locBtn" aria-label="My location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
@@ -235,7 +236,7 @@ const HOME=[29.9691,-95.6972]; // Cypress, TX
 const S={me:null,list:[],seg:'me',seen:new Set(JSON.parse(localStorage.afmSeen||'[]')),loaded:false,sel:null,sound:localStorage.afmSound!=='off'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Date().toLocaleDateString('en-CA');
-let store=null,editing=null;
+let store=null,editing=null,hq=null;
 
 /* ---------- map ---------- */
 const map=L.map('map',{zoomControl:false,attributionControl:true,tap:true}).setView(HOME,13);
@@ -266,6 +267,7 @@ function card(m,opts={}){const mine=m.from===S.me;const tags=[];
  if(m.status==='active')tags.push(`<span class="tag o">${m.to===S.me?'In progress':nm(m.to)+'’s on it'}</span>`);
  if(m.status==='new'&&mine)tags.push(`<span class="tag b">Sent to ${nm(m.to)}</span>`);
  if(m.status==='done')tags.push(`<span class="tag g">Passed${m.doneAt?' · '+new Date(m.doneAt).toLocaleDateString([], {month:'short',day:'numeric'}):''}</span>`);
+ if(m.kind==='grocery'){const n=hq?hq.countFor(m):(m.count||0);tags.unshift(`<span class="tag o">🛒 ${n} item${n===1?'':'s'}${m.store&&m.store!=='all'?' · '+esc(m.store):''}</span>`)}
  if(+m.pts)tags.push(`<span class="tag">+${+m.pts} respect</span>`);
  if(m.due)tags.push(`<span class="tag${late(m)?' o':''}">${late(m)?'Overdue · ':''}${esc(fmtDue(m.due))}</span>`);
  if(m.addr&&!opts.full)tags.push(`<span class="tag">📍 ${esc(m.addr.split(',')[0])}</span>`);
@@ -275,28 +277,30 @@ function card(m,opts={}){const mine=m.from===S.me;const tags=[];
  ${tags.length?`<div class="meta">${tags.join('')}</div>`:''}</div>`}
 
 /* ---------- render ---------- */
-function render(){if(!S.me)return;
+function render(skipDetail){if(!S.me)return;
  const st=stats(S.me);
  $('#pts').textContent=st.pts.toLocaleString();$('#streak').textContent='🔥 '+st.st+' day'+(st.st===1?'':'s');$('#passedN').textContent='★ '+st.n+' passed';
  $('#rank').textContent=nm(S.me)+' · '+st.rank.name;
  const mineOpen=S.list.filter(m=>open(m)&&(m.to===S.me||m.from===S.me)).sort(sortM);
  const forMe=mineOpen.filter(m=>m.to===S.me).length;$('#listN').hidden=!forMe;$('#listN').textContent=forMe;
- $('#newBtn').textContent='+ Mission for '+nm(other(S.me));
+ $('#newBtn').textContent='+ New mission';
  const rail=$('#rail');
- rail.innerHTML=mineOpen.length?mineOpen.map(m=>card(m,{sentTag:false})).join(''):(S.me==='oscar'?`<div class="empty"><b>No active missions</b>Free roam. Kerissa hasn’t sent anything yet.</div>`:`<div class="empty"><b>No active missions</b>Send Oscar on one. Tap “+ Mission for Oscar”.</div>`);
- rail.querySelectorAll('.mcard').forEach(e=>e.onclick=()=>openDetail(e.dataset.id,true));
+ const soon=hq?hq.soonAll():[],soon2=hq?hq.soon().length:0;$('#hqN').hidden=!soon2;$('#hqN').textContent=soon2;
+ const alertCard=soon.length?`<div class="mcard alertcard" id="alertC"><div class="hd"><span class="av">!</span><span class="ttl">Use soon · ${soon.length}</span></div><div class="rw">⏰ ${esc(soon.slice(0,3).map(i=>i.name).join(', '))}${soon.length>3?' +'+(soon.length-3):''}</div><div class="nt">Tap to open the pantry</div></div>`:'';
+ rail.innerHTML=alertCard+(mineOpen.length?mineOpen.map(m=>card(m,{sentTag:false})).join(''):(S.me==='oscar'?`<div class="empty"><b>No active missions</b>Free roam. Kerissa hasn’t sent anything yet.</div>`:`<div class="empty"><b>No active missions</b>Send Oscar on one. Tap “+ Mission for Oscar”.</div>`));
+ rail.querySelectorAll('.mcard[data-id]').forEach(e=>e.onclick=()=>openDetail(e.dataset.id,true));const ac=$('#alertC');if(ac)ac.onclick=()=>hq.open('pantry');
  pins.clearLayers();
  for(const m of mineOpen){if(m.lat==null)continue;const cls=['blip',m.from===S.me?'mine':'',m.status==='active'?'act':'',isNew(m)?'new':'',S.sel===m.id?'sel':''].join(' ');
   L.marker([m.lat,m.lng],{icon:L.divIcon({className:'',html:`<div class="${cls}"><div class="b">${INI[m.from]}</div><div class="tail"></div></div>`,iconSize:[44,52],iconAnchor:[22,50]})}).on('click',()=>openDetail(m.id,false)).addTo(pins)}
  if($('#sheet').dataset.kind==='list')listSheet(true);
- if($('#sheet').dataset.kind==='detail'&&S.sel)openDetail(S.sel,false,true);
+ if($('#sheet').dataset.kind==='detail'&&S.sel&&!skipDetail)openDetail(S.sel,false,true);
 }
 function fitPins(){const ll=S.list.filter(m=>open(m)&&m.lat!=null&&(m.to===S.me||m.from===S.me)).map(m=>[m.lat,m.lng]);
  if(ll.length)map.fitBounds(L.latLngBounds(ll).pad(.35),{paddingTopLeft:[0,100],paddingBottomRight:[0,230],maxZoom:15})}
 
 /* ---------- sheets ---------- */
 function sheet(kind,html){const s=$('#sheet');s.dataset.kind=kind;$('#sbody').innerHTML=html;s.scrollTop=0;s.classList.add('on');$('#scrim').classList.add('on')}
-function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.dataset.kind='';$('#scrim').classList.remove('on');S.sel=null;render()}
+function closeSheet(){hq&&hq.ckClosed();const s=$('#sheet');s.classList.remove('on');s.dataset.kind='';$('#scrim').classList.remove('on');S.sel=null;render()}
 $('#sx').onclick=closeSheet;$('#scrim').onclick=closeSheet;
 
 function openDetail(id,pan,quiet){const m=S.list.find(x=>x.id===id);if(!m)return closeSheet();
@@ -313,13 +317,15 @@ function openDetail(id,pan,quiet){const m=S.list.find(x=>x.id===id);if(!m)return
  ${m.due?`<div><span>Due</span><span>${esc(fmtDue(m.due))}</span></div>`:''}
  <div><span>Reward</span><span>+${+m.pts||0} respect</span></div>
  <div><span>Status</span><span>${{new:forMe?'Waiting on you':'Waiting on '+nm(m.to),active:'Accepted'+(m.acceptedAt?' '+fmtDue(m.acceptedAt):''),done:'Passed '+fmtDue(m.doneAt),cancelled:'Called off'}[m.status]}</span></div></div>
- ${acts}</div>`;
+ ${m.kind==='grocery'&&hq?`<div id="ckBox" style="margin-top:14px">${hq.checklistHTML(m)}</div>${hq.tripHTML(m)}`:''}${acts}</div>`;
  if(quiet&&$('#sheet').dataset.kind==='detail'){$('#sbody').innerHTML=html}else sheet('detail',html);
+ if(m.kind==='grocery'&&hq)hq.bindChecklist(m);
  $$('#sbody [data-a]').forEach(b=>b.onclick=()=>act(m,b.dataset.a))}
 
 async function act(m,a){
  if(a==='accept'){await store.save({id:m.id,status:'active',acceptedAt:Date.now()});toastMsg('Mission accepted','Go get it done.');buzz(1)}
- if(a==='done'){await store.save({id:m.id,status:'done',doneAt:Date.now()});closeSheet();passed(m)}
+ if(a==='done'){if(m.kind==='grocery'&&hq){const left=hq.leftFor(m);if(left&&!confirm(left+' item'+(left>1?'s':'')+' still unchecked. Mission complete anyway?'))return}
+  await store.save({id:m.id,status:'done',doneAt:Date.now()});if(hq)await hq.afterComplete(m);closeSheet();passed(m)}
  if(a==='edit')newSheet(m);
  if(a==='nudge'){await store.save({id:m.id,created:Date.now(),status:'new'});toastMsg('Re-sent','It’ll pop up as a new quest for '+nm(m.to)+'.')}
  if(a==='del'){if(confirm('Call off “'+m.title+'”?')){await store.del(m.id);closeSheet()}}
@@ -372,7 +378,7 @@ function newSheet(m,again){
  <label class="lbl" for="fD">Due <span style="text-transform:none;letter-spacing:0;font-family:Montserrat">(optional)</span></label><input class="in" id="fD" type="datetime-local" value="${dueVal}">
  <button class="btn" id="fGo">${editing?'Save mission':'Send mission'}</button>`);
  locBox();
- $$('#tpl button').forEach(b=>b.onclick=()=>{const t=TPL[S.me][b.dataset.i];$('#fT').value=t[0];if(!$('#fN').value)$('#fN').value=t[1];setPts(t[2]);$$('#tpl button').forEach(x=>x.classList.toggle('on',x===b))});
+ $$('#tpl button').forEach(b=>b.onclick=()=>{const t=TPL[S.me][b.dataset.i];if(t[0]==='Grocery run'&&hq)return hq.groceryMissionSheet();$('#fT').value=t[0];if(!$('#fN').value)$('#fN').value=t[1];setPts(t[2]);$$('#tpl button').forEach(x=>x.classList.toggle('on',x===b))});
  $$('#fP button').forEach(b=>b.onclick=()=>setPts(+b.dataset.p));
  $('#fGo').onclick=saveDraft}
 function setPts(p){draft.pts=p;$$('#fP button').forEach(x=>x.classList.toggle('on',+x.dataset.p===p))}
@@ -439,11 +445,14 @@ function statsSheet(){const box=k=>{const s=stats(k),r=s.rank,pct=r.next?Math.mi
  sheet('stats',`<h2>Stats</h2>${box(S.me)}${box(other(S.me))}`)}
 function menuSheet(){sheet('menu',`<h2>Arpero <em>Family</em></h2><div class="hint">${DEMO?'Demo mode · nothing is saved to the cloud':'Signed in as '+esc(store.email||'')}</div>
  <div class="menu"><button id="mStats">📊 <span>Stats<small>Missions passed, respect, streaks</small></span></button>
- <a href="https://arperowoodworks.github.io/arpero-family/classic/" target="_blank" rel="noopener">🛒 <span>Groceries, pantry & budget<small>Opens the classic Arpero Family app · all your data is still there</small></span></a>
+ <button id="mGroc">🛒 <span>Groceries<small>Shopping list · Aldi, Walmart, either</small></span></button>
+ <button id="mPan">🥫 <span>Pantry<small>What you have · use soon alerts</small></span></button>
+ <button id="mCash">💵 <span>Cash<small>Budget, bills, personal spending</small></span></button>
+ <a href="classic/">🗂️ <span>Classic app<small>The old Arpero Family app · same data, full features</small></span></a>
  <button id="mSound">${S.sound?'🔊':'🔇'} <span>Mission sounds: ${S.sound?'On':'Off'}</span></button>
  ${DEMO?`<button id="mSwap">🔁 <span>View as ${nm(other(S.me))}<small>Demo only</small></span></button><button id="mReset">↺ <span>Reset demo</span></button><a href="./">🔑 <span>Exit demo · sign in</span></a>`:`<button id="mOut">↩︎ <span>Sign out</span></button>`}</div>`);
- $('#mStats').onclick=statsSheet;$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
- if(DEMO){$('#mSwap').onclick=()=>{location.search='?demo=1&as='+other(S.me)};$('#mReset').onclick=()=>{localStorage.removeItem('afmDemo');localStorage.removeItem('afmSeen');location.reload()}}
+ $('#mStats').onclick=statsSheet;$('#mGroc').onclick=()=>{closeSheet();hq&&hq.open('groc')};$('#mPan').onclick=()=>{closeSheet();hq&&hq.open('pantry')};$('#mCash').onclick=()=>{closeSheet();hq&&hq.open('cash')};$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
+ if(DEMO){$('#mSwap').onclick=()=>{location.search='?demo=1&as='+other(S.me)};$('#mReset').onclick=()=>{localStorage.removeItem('afmDemo');localStorage.removeItem('afmDemoHQ');localStorage.removeItem('afmSeen');location.reload()}}
  else $('#mOut').onclick=()=>store.signOut()}
 
 /* ---------- location ---------- */
@@ -454,6 +463,9 @@ function locate(cb){if(!navigator.geolocation)return toastMsg('Location is off',
 $('#locBtn').onclick=()=>locate(ll=>map.flyTo(ll,15,{duration:.6}));
 
 /* ---------- data ---------- */
+$('#hqBtn').onclick=()=>hq?hq.open(localStorage.afmTab||'groc'):toastMsg('Loading…','Groceries, pantry and cash are still starting up.');
+async function startHQ(real){if(hq)return;try{const mod=await import('./hq.js?v=1');const data=DEMO?mod.demoBackend():real;
+ hq=await mod.init({DEMO,data,me:()=>S.me,nm,esc,uid,other,sheet,closeSheet,toastMsg,buzz,store,getMission:id=>S.list.find(x=>x.id===id),onChange:()=>render(true)});render(true)}catch(e){console.error('hq',e)}}
 function onData(list){const prev=new Set(S.list.map(m=>m.id));S.list=list.filter(m=>m&&m.id&&m.title);
  if(S.loaded){const fresh=S.list.filter(m=>!prev.has(m.id)&&m.to===S.me&&m.status==='new');if(fresh[0])toastQuest(fresh[0])}
  else{const unseen=S.list.filter(isNew);if(unseen.length)setTimeout(()=>toastQuest(unseen[0]),900)}
@@ -466,7 +478,7 @@ function demoSeed(){const h=36e5,d=864e5,n=Date.now(),at=(days,hr)=>{const x=new
  m({title:'Bring your wife coffee',note:'Iced americano please. I’m so sleepy',lat:29.9706,lng:-95.6939,addr:'Starbucks, Hwy 290 & Fry Rd, Cypress',pts:50,created:n-6e5}),
  m({title:'Pick up the dry cleaning',note:'Under Arpero. They close at 6!',lat:29.9612,lng:-95.6740,addr:'Cleaners on Fry Rd, Cypress',pts:75,status:'active',acceptedAt:n-2*h,due:at(0,17)+15*6e4}),
  m({title:'Hang the new shelves',note:'This house isn’t going to organize itself',lat:29.9793,lng:-95.7118,addr:'Home · garage',pts:150,created:n-3*h}),
- m({title:'Grocery run',note:'Eggs, milk, tortillas and something sweet for me',lat:29.9548,lng:-95.7036,addr:'H-E-B, Cypress',pts:100,created:n-5*h}),
+ m({title:'Grocery run · Aldi',kind:'grocery',store:'Aldi',count:5,note:'Get the good tortillas. Text me if they’re out of eggs',pts:100,created:n-5*h}),
  m({title:'Pick the movie tonight',from:'oscar',to:'wife',note:'Something we both like. No horror',pts:25,created:n-2*h}),
  m({title:'Take out the trash',status:'done',pts:25,doneAt:at(0,8)}),
  m({title:'Fix the garage light',status:'done',pts:150,doneAt:at(1,19)}),
@@ -478,7 +490,7 @@ function demoSeed(){const h=36e5,d=864e5,n=Date.now(),at=(days,hr)=>{const x=new
 function demoStore(){const K='afmDemo';let list=JSON.parse(localStorage[K]||'null')||demoSeed();const emit=()=>{localStorage[K]=JSON.stringify(list);setTimeout(()=>onData(list.map(x=>({...x}))))};
  emit();return{save(m){const i=list.findIndex(x=>x.id===m.id);if(i<0)list.push(m);else list[i]={...list[i],...m};emit()},del(id){list=list.filter(x=>x.id!==id);emit()}}}
 
-if(DEMO){S.me=P.get('as')==='wife'?'wife':'oscar';store=demoStore();showApp()}
+if(DEMO){S.me=P.get('as')==='wife'?'wife':'oscar';store=demoStore();showApp();startHQ()}
 else{
  const V='https://www.gstatic.com/firebasejs/11.10.0/';
  const [{initializeApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
@@ -497,10 +509,14 @@ else{
  if(A.isSignInWithEmailLink(auth,location.href)){let e=localStorage.emailForSignIn||(prompt('Confirm your email to finish signing in')||'').trim().toLowerCase();if(e){try{await A.signInWithEmailLink(auth,e,location.href);localStorage.removeItem('emailForSignIn');history.replaceState(0,'',APPURL)}catch(x){msg(esc(errTxt(x)))}}}
  let unsub=null;
  A.onAuthStateChanged(auth,u=>{unsub&&unsub();unsub=null;
-  if(!u){S.me=null;S.loaded=false;S.list=[];['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;return}
+  if(!u){if(hq){hq.stop();hq=null}S.me=null;S.loaded=false;S.list=[];['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;return}
   S.me=(u.email||'').toLowerCase()===OSCAR?'oscar':'wife';
   store={email:u.email,save:m=>F.setDoc(dref(m.id),m,{merge:true}),del:id=>F.deleteDoc(dref(id)),signOut:()=>{closeSheet();A.signOut(auth)}};
   showApp();
+  startHQ({listen:(n,cb)=>F.onSnapshot(F.collection(db,'families','arpero',n),s=>cb(s.docs.map(d=>d.data())),e=>console.warn('hq',n,e.code)),
+   listenMeta:(n,cb)=>F.onSnapshot(F.doc(db,'families','arpero','meta',n),s=>cb(s.exists()?s.data():{}),()=>{}),
+   put:(n,o)=>F.setDoc(F.doc(db,'families','arpero',n,o.id),JSON.parse(JSON.stringify(o)),{merge:true}),
+   putMeta:(n,o)=>F.setDoc(F.doc(db,'families','arpero','meta',n),JSON.parse(JSON.stringify(o)),{merge:true})});
   unsub=F.onSnapshot(col,s=>onData(s.docs.map(d=>d.data())),e=>{['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;
    msg('This account ('+esc(u.email)+') isn’t on the family list.<br><small>'+esc(e.code||'')+'</small><br><a href="#" id="so">Sign out</a>');$('#so').onclick=ev=>{ev.preventDefault();A.signOut(auth)}})});
 }
