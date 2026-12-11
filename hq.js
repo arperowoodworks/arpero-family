@@ -275,7 +275,7 @@ function totalOf(txt){const L=txt.split('\n'),num=s=>{const m=s.replace(/,/g,'')
   $$('#gmPts button').forEach(b=>b.onclick=()=>{pts=+b.dataset.p;$$('#gmPts button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#gmGo').onclick=async()=>{if(!n()&&!confirm('The list is empty right now. Send anyway?'))return;const d=$('#gmD').value;
    const m={id:uid(),kind:'grocery',store,from:S.me,to,status:'new',title:'Grocery run'+(store==='all'?'':' · '+store),note:$('#gmNote').value.trim(),reward:$('#gmR').value.trim(),pts,count:n(),lat:null,lng:null,addr:'',due:d?+new Date(d):null,created:Date.now()};
-   await ctx.store.save(m);ctx.closeSheet();ctx.toastMsg('Mission sent',nm(to)+' will see the grocery run as a new quest.');ctx.buzz(1)}}
+   await ctx.store.save(m);ctx.onCreated&&ctx.onCreated(m);ctx.closeSheet();ctx.toastMsg('Mission sent',nm(to)+' will see the grocery run as a new quest.');ctx.buzz(1)}}
 
  /* checklist inside a mission */
  let ckOpen=null;

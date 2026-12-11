@@ -1,0 +1,31 @@
+name: Mission alerts
+on:
+  workflow_dispatch:
+    inputs:
+      mission: { description: 'Mission ID (details are read from Firestore, never passed here)', required: false, default: '' }
+      test_to: { description: 'Send a test alert instead: oscar | wife | all', required: false, default: '' }
+      dry: { description: '1 = count phones only, send nothing', required: false, default: '' }
+concurrency:
+  group: "mission-push-${{ inputs.mission || inputs.test_to || 'x' }}"
+  cancel-in-progress: false
+permissions: { contents: read }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/push }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: .github/push/package-lock.json }
+      - run: npm ci --omit=dev
+        working-directory: .github/push
+      - run: node mission-push.mjs
+        working-directory: .github/push
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          MISSION: ${{ inputs.mission }}
+          TEST_TO: ${{ inputs.test_to }}
+          DRY: ${{ inputs.dry }}

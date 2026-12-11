@@ -47,6 +47,13 @@ body.demo .leaflet-bottom.leaflet-left{top:calc(var(--sat) + 128px)}
 .chip{white-space:nowrap;font:500 12px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(11,23,48,.78);color:#fff;padding:5px 8px;border-radius:4px}
 .chip.o{background:var(--o)}
 #demoTag{position:fixed;top:calc(var(--sat) + 70px);left:14px;z-index:5}
+#alertPill{position:fixed;top:calc(var(--sat) + 70px);left:14px;z-index:5;padding:7px 10px;font-size:12.5px;background:rgba(242,106,27,.92);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+body.pill .leaflet-bottom.leaflet-left{top:calc(var(--sat) + 132px)}
+.alpan{padding:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:4px}
+.alst{display:flex;gap:12px;align-items:center}.alst .dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:#5a6a99}.alst .dot.on{background:var(--ok);box-shadow:0 0 0 5px rgba(62,207,142,.2)}.alst .dot.bad{background:#d1402b}
+.alst b{font:600 19px/1.15 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;display:block}
+.steps{margin:10px 0 0;padding-left:22px;font-size:15px;line-height:1.6;color:#dfe5f5}
+#alMsg{margin-top:10px;font-size:14px;color:#ffd3b4;min-height:1px}
 /* ---------- mission cards ---------- */
 .mcard{position:relative;background:linear-gradient(180deg,#232d4b,#1b2440);border-top:3px solid var(--o);box-shadow:0 10px 24px rgba(11,23,48,.45);padding:12px 14px 13px;color:#fff;text-align:left;border-radius:2px}
 .mcard.mine{border-top-color:#7fa6ff}
@@ -191,6 +198,7 @@ body.picking #hud,body.picking #rail,body.picking #bar{display:none}
  <button class="score" id="scoreBtn" aria-label="Stats"><div class="pts"><small>RESPECT</small><span id="pts">0</span></div><div class="sub"><span class="chip" id="streak"></span><span class="chip" id="passedN"></span></div></button>
 </div>
 <span id="demoTag" class="chip o" hidden>Demo · not saved</span>
+<button id="alertPill" class="chip" hidden>🔔 Turn on mission alerts</button>
 <div id="rail" hidden></div>
 <div id="bar" hidden>
  <button class="sq" id="listBtn" aria-label="All missions"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="n" id="listN" hidden></span></button>
@@ -327,7 +335,7 @@ async function act(m,a){
  if(a==='done'){if(m.kind==='grocery'&&hq){const left=hq.leftFor(m);if(left&&!confirm(left+' item'+(left>1?'s':'')+' still unchecked. Mission complete anyway?'))return}
   await store.save({id:m.id,status:'done',doneAt:Date.now()});if(hq)await hq.afterComplete(m);closeSheet();passed(m)}
  if(a==='edit')newSheet(m);
- if(a==='nudge'){await store.save({id:m.id,created:Date.now(),status:'new'});toastMsg('Re-sent','It’ll pop up as a new quest for '+nm(m.to)+'.')}
+ if(a==='nudge'){await store.save({id:m.id,created:Date.now(),status:'new'});missionAlert(m);toastMsg('Re-sent','It’ll pop up as a new quest for '+nm(m.to)+'.')}
  if(a==='del'){if(confirm('Call off “'+m.title+'”?')){await store.del(m.id);closeSheet()}}
  if(a==='again'){const n={...m,id:uid(),status:'new',created:Date.now(),from:S.me,to:m.to,due:null,acceptedAt:null,doneAt:null};newSheet(n,true)}
 }
@@ -431,8 +439,8 @@ $('#pickSat').onclick=()=>{satOn=!satOn;$('#pickSat').classList.toggle('on',satO
  if(satOn){satL.addTo(pmap);g&&g.getContainer&&(g.getContainer().style.visibility='hidden')}else{pmap.removeLayer(satL);g&&g.getContainer&&(g.getContainer().style.visibility='')}};
 $('#pickMe').onclick=()=>locate(ll=>{pmap.setView(ll,18);setPin({lat:ll[0],lng:ll[1]})});$('#pickNo').onclick=()=>endPick(false);
 async function saveDraft(){keepDraft();if(!draft.title){$('#fT').focus();$('#fT').style.borderColor='var(--o)';return}
- const m={...draft};if(!editing){m.created=Date.now();m.status='new'}
- await store.save(m);closeSheet();
+ const m={...draft},isNewM=!editing;if(!editing){m.created=Date.now();m.status='new'}
+ await store.save(m);if(isNewM)missionAlert(m);closeSheet();
  toastMsg(editing?'Mission updated':'Mission sent',editing?'':nm(m.to)+' will see it as a new quest.');
  if(m.lat!=null)map.flyTo([m.lat,m.lng],15,{duration:.6});editing=null}
 
@@ -444,14 +452,14 @@ function statsSheet(){const box=k=>{const s=stats(k),r=s.rank,pct=r.next?Math.mi
  <div class="bar2"><i style="width:${pct}%"></i></div><div class="hint">${r.next?(r.next[0]-s.pts).toLocaleString()+' respect to '+r.next[1]:'Max rank. Legend status.'}</div>`};
  sheet('stats',`<h2>Stats</h2>${box(S.me)}${box(other(S.me))}`)}
 function menuSheet(){sheet('menu',`<h2>Arpero <em>Family</em></h2><div class="hint">${DEMO?'Demo mode · nothing is saved to the cloud':'Signed in as '+esc(store.email||'')}</div>
- <div class="menu"><button id="mStats">📊 <span>Stats<small>Missions passed, respect, streaks</small></span></button>
+ <div class="menu"><button id="mAlerts">🔔 <span>Mission alerts<small>${pushState()==='on'?'On for this phone':'Get a notification for every new mission'}</small></span></button><button id="mStats">📊 <span>Stats<small>Missions passed, respect, streaks</small></span></button>
  <button id="mGroc">🛒 <span>Groceries<small>Shopping list · Aldi, Walmart, either</small></span></button>
  <button id="mPan">🥫 <span>Pantry<small>What you have · use soon alerts</small></span></button>
  <button id="mCash">💵 <span>Cash<small>Budget, bills, personal spending</small></span></button>
  <a href="classic/">🗂️ <span>Classic app<small>The old Arpero Family app · same data, full features</small></span></a>
  <button id="mSound">${S.sound?'🔊':'🔇'} <span>Mission sounds: ${S.sound?'On':'Off'}</span></button>
  ${DEMO?`<button id="mSwap">🔁 <span>View as ${nm(other(S.me))}<small>Demo only</small></span></button><button id="mReset">↺ <span>Reset demo</span></button><a href="./">🔑 <span>Exit demo · sign in</span></a>`:`<button id="mOut">↩︎ <span>Sign out</span></button>`}</div>`);
- $('#mStats').onclick=statsSheet;$('#mGroc').onclick=()=>{closeSheet();hq&&hq.open('groc')};$('#mPan').onclick=()=>{closeSheet();hq&&hq.open('pantry')};$('#mCash').onclick=()=>{closeSheet();hq&&hq.open('cash')};$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
+ $('#mAlerts').onclick=alertsSheet;$('#mStats').onclick=statsSheet;$('#mGroc').onclick=()=>{closeSheet();hq&&hq.open('groc')};$('#mPan').onclick=()=>{closeSheet();hq&&hq.open('pantry')};$('#mCash').onclick=()=>{closeSheet();hq&&hq.open('cash')};$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
  if(DEMO){$('#mSwap').onclick=()=>{location.search='?demo=1&as='+other(S.me)};$('#mReset').onclick=()=>{localStorage.removeItem('afmDemo');localStorage.removeItem('afmDemoHQ');localStorage.removeItem('afmSeen');location.reload()}}
  else $('#mOut').onclick=()=>store.signOut()}
 
@@ -462,15 +470,62 @@ function locate(cb){if(!navigator.geolocation)return toastMsg('Location is off',
   ()=>toastMsg('Can’t find you','Allow location for this app in Settings.'),{enableHighAccuracy:true,timeout:9000})}
 $('#locBtn').onclick=()=>locate(ll=>map.flyTo(ll,15,{duration:.6}));
 
+/* ---------- mission alerts: Web Push sent by GitHub Actions (mission-push.yml) ---------- */
+const VAPID='BM1fmtr7aoHRiyxaKfhLv7Hy4YvxPELGPlFfjV2v65_KxMagp9S1aKlMtluvEWnnxZrcAWjMEaBu3XD20eimUK0';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushHash(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('')}
+const AL={key:'',savedBy:'',savedAt:0};let alertsDb=null;
+function pushState(){if(DEMO)return'demo';if(!pushOK())return isIOS&&!standalone()?'install':'unsupported';if(Notification.permission==='denied')return'blocked';if(Notification.permission==='granted'&&localStorage.afmPushId)return'on';return'off'}
+function pill(){const show=!DEMO&&!!S.me&&pushState()!=='on'&&localStorage.afmPillHide!=='1';$('#alertPill').hidden=!show;document.body.classList.toggle('pill',show)}
+$('#alertPill').onclick=()=>alertsSheet();
+async function saveSub(sub){const j=JSON.parse(JSON.stringify(sub)),id='p_'+await pushHash(j.endpoint);await alertsDb.saveSub({id,who:S.me,sub:j,app:'missions',ua:navigator.userAgent.slice(0,120),at:Date.now()});localStorage.afmPushId=id}
+async function refreshSub(){if(DEMO||!alertsDb||!pushOK()||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await saveSub(sub);else delete localStorage.afmPushId}catch(_){}pill()}
+const alMsg=h=>{const e=$('#alMsg');if(e)e.innerHTML=h};
+async function enableAlerts(){const st=pushState();if(st==='install'||st==='unsupported'||st==='demo')return alertsSheet();
+ let perm=Notification.permission;if(perm!=='granted'){try{perm=await Notification.requestPermission()}catch(_){perm='denied'}}
+ if(perm!=='granted'){alertsSheet();return}
+ try{alMsg('Turning on…');const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});await saveSub(sub);buzz(1);toastMsg('Alerts on','This phone will get new missions.');pill();alertsSheet()}
+ catch(e){alMsg('Couldn’t turn on alerts: '+esc(e.message||e))}}
+async function disableAlerts(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(_){}if(localStorage.afmPushId&&alertsDb)await alertsDb.delSub(localStorage.afmPushId).catch(()=>{});delete localStorage.afmPushId;pill();alertsSheet()}
+async function ghDispatch(inputs){if(!AL.key)return{ok:false,why:'nokey'};
+ try{const r=await fetch('https://api.github.com/repos/arperowoodworks/arpero-family/actions/workflows/mission-push.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+AL.key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({ref:'master',inputs})});return{ok:r.status===204||r.ok,status:r.status}}
+ catch(e){return{ok:false,why:'net'}}}
+function missionAlert(m){if(DEMO||!m||!m.id)return;ghDispatch({mission:String(m.id)}).then(r=>{if(!r.ok)console.warn('Mission alert not sent',r.status||r.why)}).catch(()=>{})}
+const dispatchErr=r=>r.why==='nokey'?'Save the GitHub alert key first.':r.why==='net'?'Couldn’t reach GitHub. Check the connection and try again.':r.status===401?'GitHub says the key isn’t valid or has expired. Tap “Replace key” and paste a new one.':(r.status===403||r.status===404)?'That key can’t start alerts. Make sure it has access to <b>arpero-family</b> with <b>Actions: Read and write</b>.':'GitHub answered '+esc(r.status)+'. Try again in a minute.';
+function alertsSheet(){const st=pushState(),k=AL.key;
+ const stTxt={on:['on','Alerts ON on this phone','New missions will pop up here, even when the phone is locked.'],off:['','Alerts are off on this phone','Tap Enable alerts, then Allow.'],blocked:['bad','Blocked in iOS Settings','Settings → Notifications → Arpero Family → turn on Allow Notifications. Then come back here.'],install:['bad','Install to Home Screen first','iPhone only sends alerts to apps on the Home Screen.'],unsupported:['bad','This browser can’t do alerts','On iPhone: open in Safari, add to Home Screen, then open it from there (iOS 16.4 or newer).'],demo:['','Demo mode','Sign in to turn on alerts.']}[st];
+ const keyTxt=k?`<div class="loc" style="margin-top:0"><span>🔑 Key saved ✓ <span style="color:#a7b0c8">••••${esc(k.slice(-4))}${AL.savedBy?' · by '+esc(nm(AL.savedBy)):''}${AL.savedAt?' · '+new Date(AL.savedAt).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'}):''}</span></span></div>`:'';
+ sheet('alerts',`<h2>Mission <em>alerts</em></h2><div class="hint">A notification on your phone every time a new mission is up.</div>
+ <div class="lbl">This phone</div><div class="alpan"><div class="alst"><span class="dot ${stTxt[0]}"></span><div><b>${stTxt[1]}</b><div class="hint" style="margin-top:2px">${stTxt[2]}</div></div></div>
+ ${st==='install'?`<ol class="steps"><li>Open this page in <b>Safari</b></li><li>Tap <b>Share</b> ⬆︎ then <b>Add to Home Screen</b></li><li>Open <b>Arpero Family</b> from the Home Screen</li><li>Come back here and tap <b>Enable alerts</b></li></ol>`:''}</div>
+ ${st==='off'?'<button class="btn" id="alOn">Enable alerts</button>':''}${st==='blocked'?'<button class="btn s" id="alOn">I turned it on · check again</button>':''}
+ ${st==='on'?`<button class="btn" id="alTest">Send test alert</button><button class="btn d" id="alOff">Turn off on this phone</button>`:''}
+ <div id="alMsg"></div>
+ ${DEMO?'':`<div class="lbl" style="margin-top:22px">GitHub alert key</div>${keyTxt}
+ <div id="keyBox" ${k?'hidden':''}><input class="in" id="alKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"><button class="btn s" id="alSave">Save key</button></div>
+ ${k?'<button class="btn s" id="alRep">Replace key</button>':''}
+ <div class="hint" style="margin-top:8px">Set up once for both phones. The key is kept in your private family data, never in the app’s public code. It expires after a year; paste a new one here when it does.</div>`}`);
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#alOn',enableAlerts);on('#alOff',disableAlerts);
+ on('#alRep',()=>{$('#keyBox').hidden=false;$('#alRep').hidden=true;$('#alKey').focus()});
+ on('#alSave',async()=>{const v=($('#alKey').value||'').trim();if(!v){$('#alKey').focus();return}if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)){alMsg('That doesn’t look like a GitHub token. It should start with <b>github_pat_</b>.');return}
+  try{await alertsDb.saveKey({ghKey:v,savedBy:S.me,savedAt:Date.now()});AL.key=v;AL.savedBy=S.me;AL.savedAt=Date.now();toastMsg('Key saved','Mission alerts are ready.');alertsSheet()}catch(e){alMsg('Couldn’t save the key: '+esc(e.code||e.message))}});
+ on('#alTest',async()=>{if(!AL.key){alMsg(dispatchErr({why:'nokey'}));return}$('#alTest').disabled=true;alMsg('Sending…');const r=await ghDispatch({test_to:S.me});$('#alTest').disabled=false;
+  alMsg(r.ok?'✓ Test sent. It should pop up on this phone in about 30 seconds. You can lock the phone to try it.':dispatchErr(r))})}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const id=e.data&&e.data.mission;if(id&&S.list.some(m=>m.id===id))openDetail(id,true)});
+
 /* ---------- data ---------- */
 $('#hqBtn').onclick=()=>hq?hq.open(localStorage.afmTab||'groc'):toastMsg('Loading…','Groceries, pantry and cash are still starting up.');
-async function startHQ(real){if(hq)return;try{const mod=await import('./hq.js?v=1');const data=DEMO?mod.demoBackend():real;
- hq=await mod.init({DEMO,data,me:()=>S.me,nm,esc,uid,other,sheet,closeSheet,toastMsg,buzz,store,getMission:id=>S.list.find(x=>x.id===id),onChange:()=>render(true)});render(true)}catch(e){console.error('hq',e)}}
+async function startHQ(real){if(hq)return;try{const mod=await import('./hq.js?v=2');const data=DEMO?mod.demoBackend():real;
+ hq=await mod.init({DEMO,data,onCreated:missionAlert,me:()=>S.me,nm,esc,uid,other,sheet,closeSheet,toastMsg,buzz,store,getMission:id=>S.list.find(x=>x.id===id),onChange:()=>render(true)});render(true)}catch(e){console.error('hq',e)}}
 function onData(list){const prev=new Set(S.list.map(m=>m.id));S.list=list.filter(m=>m&&m.id&&m.title);
  if(S.loaded){const fresh=S.list.filter(m=>!prev.has(m.id)&&m.to===S.me&&m.status==='new');if(fresh[0])toastQuest(fresh[0])}
  else{const unseen=S.list.filter(isNew);if(unseen.length)setTimeout(()=>toastQuest(unseen[0]),900)}
- const first=!S.loaded;S.loaded=true;render();if(first)fitPins()}
-function showApp(){['#hud','#rail','#bar'].forEach(s=>$(s).hidden=false);$('#login').hidden=true;$('#demoTag').hidden=!DEMO;document.body.classList.toggle('demo',DEMO);setTimeout(()=>map.invalidateSize(),50)}
+ const first=!S.loaded;S.loaded=true;render();if(first){fitPins();const dm=P.get('m');if(dm&&S.list.some(m=>m.id===dm))setTimeout(()=>openDetail(dm,true),400)}}
+function showApp(){['#hud','#rail','#bar'].forEach(s=>$(s).hidden=false);$('#login').hidden=true;$('#demoTag').hidden=!DEMO;document.body.classList.toggle('demo',DEMO);pill();setTimeout(()=>map.invalidateSize(),50)}
 
 function demoSeed(){const h=36e5,d=864e5,n=Date.now(),at=(days,hr)=>{const x=new Date();x.setDate(x.getDate()-days);x.setHours(hr,15,0,0);return +x};
  const m=(o)=>({id:uid(),from:'wife',to:'oscar',status:'new',pts:50,reward:'',note:'',addr:'',lat:null,lng:null,due:null,created:n-h,...o});
@@ -509,10 +564,13 @@ else{
  if(A.isSignInWithEmailLink(auth,location.href)){let e=localStorage.emailForSignIn||(prompt('Confirm your email to finish signing in')||'').trim().toLowerCase();if(e){try{await A.signInWithEmailLink(auth,e,location.href);localStorage.removeItem('emailForSignIn');history.replaceState(0,'',APPURL)}catch(x){msg(esc(errTxt(x)))}}}
  let unsub=null;
  A.onAuthStateChanged(auth,u=>{unsub&&unsub();unsub=null;
-  if(!u){if(hq){hq.stop();hq=null}S.me=null;S.loaded=false;S.list=[];['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;return}
+  if(!u){if(hq){hq.stop();hq=null}alertsDb=null;AL.key='';$('#alertPill').hidden=true;document.body.classList.remove('pill');S.me=null;S.loaded=false;S.list=[];['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;return}
   S.me=(u.email||'').toLowerCase()===OSCAR?'oscar':'wife';
   store={email:u.email,save:m=>F.setDoc(dref(m.id),m,{merge:true}),del:id=>F.deleteDoc(dref(id)),signOut:()=>{closeSheet();A.signOut(auth)}};
   showApp();
+  alertsDb={saveSub:o=>F.setDoc(F.doc(db,'families','arpero','push',o.id),o,{merge:true}),delSub:id=>F.deleteDoc(F.doc(db,'families','arpero','push',id)),saveKey:o=>F.setDoc(F.doc(db,'families','arpero','meta','alerts'),o,{merge:true})};
+  F.onSnapshot(F.doc(db,'families','arpero','meta','alerts'),s=>{const d=s.exists()?s.data():{};AL.key=d.ghKey||'';AL.savedBy=d.savedBy||'';AL.savedAt=d.savedAt||0;if($('#sheet').dataset.kind==='alerts'&&!$('#alKey')?.value)alertsSheet()},()=>{});
+  pill();setTimeout(refreshSub,2500);
   startHQ({listen:(n,cb)=>F.onSnapshot(F.collection(db,'families','arpero',n),s=>cb(s.docs.map(d=>d.data())),e=>console.warn('hq',n,e.code)),
    listenMeta:(n,cb)=>F.onSnapshot(F.doc(db,'families','arpero','meta',n),s=>cb(s.exists()?s.data():{}),()=>{}),
    put:(n,o)=>F.setDoc(F.doc(db,'families','arpero',n,o.id),JSON.parse(JSON.stringify(o)),{merge:true}),
