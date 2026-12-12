@@ -53,6 +53,15 @@ body.pill .leaflet-bottom.leaflet-left{top:calc(var(--sat) + 132px)}
 .alst{display:flex;gap:12px;align-items:center}.alst .dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:#5a6a99}.alst .dot.on{background:var(--ok);box-shadow:0 0 0 5px rgba(62,207,142,.2)}.alst .dot.bad{background:#d1402b}
 .alst b{font:600 19px/1.15 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;display:block}
 .steps{margin:10px 0 0;padding-left:22px;font-size:15px;line-height:1.6;color:#dfe5f5}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f26a1b' stroke-width='2.2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;text-overflow:ellipsis}
+.qprow{display:flex;gap:10px;align-items:stretch}.qprow select{flex:1;min-width:0}.qprow .btn{width:auto;margin:0;height:auto;min-height:48px;padding:0 18px;font-size:16px;flex:0 0 auto}
+.qgrp{font:500 12px/1 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--o);margin:20px 0 6px}
+.qit{display:flex;align-items:center;gap:10px;padding:12px;margin-top:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:4px}
+.qit>b{flex:1;min-width:0;font:600 16px/1.2 Oswald,sans-serif;letter-spacing:.03em;text-transform:uppercase}.qit small{display:block;font:500 12px/1.3 Montserrat,sans-serif;color:var(--m);text-transform:none;letter-spacing:0;margin-top:3px}
+.qit button.ed{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);border-radius:4px;color:#e6ebf7;font:500 13px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px}
+.qed{padding:12px;margin-top:-1px;background:rgba(242,106,27,.08);border:1px solid rgba(242,106,27,.4);border-top:0;border-radius:0 0 4px 4px}.qed .in{margin-bottom:2px}
+.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:16px}.tog input{width:22px;height:22px;accent-color:#f26a1b}
+.qadd{padding:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:4px}
 #alMsg{margin-top:10px;font-size:14px;color:#ffd3b4;min-height:1px}
 /* ---------- mission cards ---------- */
 .mcard{position:relative;background:linear-gradient(180deg,#232d4b,#1b2440);border-top:3px solid var(--o);box-shadow:0 10px 24px rgba(11,23,48,.45);padding:12px 14px 13px;color:#fff;text-align:left;border-radius:2px}
@@ -367,8 +376,44 @@ function listSheet(quiet){const segs={me:'For me',sent:'I sent',done:'Passed'};
  $$('#sbody .lst .mcard').forEach(e=>e.onclick=()=>openDetail(e.dataset.id,true))}
 
 /* ---------- new / edit mission ---------- */
-const TPL={wife:[['Bring your wife coffee','Iced coffee please. I’m so sleepy',50],['Grocery run','List is on the fridge',100],['Take out the trash','Before the truck comes',25],['Fix it','Something’s broken. You know the drill',150],['Date night','Plan it. Surprise me',250]],
- oscar:[['Pick the movie tonight','Something we both like',25],['Plan dinner','Your pick, I’ll cook',50],['Date night','Plan it. Surprise me',250]]};
+/* ---------- quick picks: one shared, editable library (families/arpero/meta/quickpicks; demo uses this phone only) ---------- */
+const QP_DEF=[['Errands & Runs',[['Grocery run (Aldi / Walmart)','List is on the fridge',100,1],['Pick up takeout / dinner','Order is already placed',50],['Coffee or drink run','Iced coffee please. I’m so sleepy',50],['Store pickup (Target / Costco / Sam’s)','Order is ready at the counter',50],['Hardware store (Home Depot / Lowe’s)','Need a few things for the house',75],['Drop off / pick up packages','Post office or UPS store',50],['Gas up the truck / car','Fill it up, please',50],['Pharmacy pickup','Prescription is ready',50],['Car wash','Inside and out',50]]],
+['Around the House',[['Take out trash & recycling','Before the truck comes',25],['Load / unload dishwasher','',25],['Switch or fold laundry','',25],['Mow the lawn / yard work','',100],['Fix something around the house','Something’s broken. You know the drill',150],['Clean up garage / shop','',100],['Sweep / vacuum','',50],['Water the plants','',25],['Restock pantry / drinks','',50]]],
+['Family & Meals',[['Cook dinner / grill','Your pick, I’ll clean up',100],['School or practice run','',75],['Feed / walk the pets','',25],['Pack for the trip','',50],['Help with a project','',75],['Date night prep','Plan it. Surprise me',250]]],
+['Quick Favors',[['Bring me water / a snack','',25],['Grab my keys / charger','',25],['Check the mail','',25],['Bring in the groceries','',25],['Lock up for the night','',25]]]];
+const qpDefaults=()=>QP_DEF.flatMap(([c,l],ci)=>l.map(([t,n,p,g],i)=>({id:'d'+ci+'_'+i,t,cat:c,n,p,...(g?{g:1}:{})})));
+let QP={items:null},qpDb=null,qpOpen=null;
+const qpItems=()=>Array.isArray(QP.items)?QP.items:qpDefaults();
+const qpCats=l=>[...new Set(l.map(x=>x.cat))];
+function qpOptions(){const l=qpItems();return '<option value="">Pick an idea…</option>'+qpCats(l).map(c=>`<optgroup label="${esc(c)}">${l.filter(x=>x.cat===c).map(x=>`<option value="${esc(x.id)}">${esc(x.t)}</option>`).join('')}</optgroup>`).join('')}
+async function qpSave(items,quiet){QP.items=items;try{await qpDb.save({items,by:S.me,at:Date.now()})}catch(e){toastMsg('Couldn’t save quick picks',e.code||'Try again');return false}if(!quiet)buzz(1);return true}
+function qpBack(){const d=draft?{...draft}:null;d?newSheet(d,true):closeSheet()}
+function qpSheet(){const l=qpItems(),cats=qpCats(l),pts=[25,50,75,100,150,250,500];
+ const catSel=(id,cur)=>`<select class="in" id="${id}">${cats.map(c=>`<option ${c===cur?'selected':''} value="${esc(c)}">${esc(c)}</option>`).join('')}<option value="__new">＋ New category…</option></select><input class="in" id="${id}N" maxlength="30" placeholder="Category name" hidden style="margin-top:8px">`;
+ const ptsSel=(id,cur)=>`<select class="in" id="${id}"><option value="0">No default points</option>${pts.map(p=>`<option value="${p}" ${+cur===p?'selected':''}>+${p} Respect</option>`).join('')}</select>`;
+ const html=`<h2>Edit <em>quick picks</em></h2><div class="hint">Shared by Oscar and Kerissa. Changes show up on every phone.</div>
+ <div class="lbl">Add a quick pick</div><div class="qadd"><input class="in" id="qaT" maxlength="40" placeholder="e.g. Pick up dry cleaning">
+ <div class="lbl" style="margin-top:12px">Category</div>${catSel('qaC',cats[0])}
+ <div class="lbl" style="margin-top:12px">Default note <span style="text-transform:none;letter-spacing:0;font-family:Montserrat">(optional)</span></div><input class="in" id="qaN" maxlength="200" placeholder="Shows in the note box">
+ <div class="lbl" style="margin-top:12px">Default points</div>${ptsSel('qaP',50)}
+ <label class="tog"><input type="checkbox" id="qaG"> Opens the Grocery run builder</label>
+ <button class="btn" id="qaAdd">Add quick pick</button><div id="alMsg" style="min-height:0"></div></div>
+ ${l.length?cats.map(c=>`<div class="qgrp">${esc(c)}</div>`+l.filter(x=>x.cat===c).map(x=>`<div class="qit"><b>${esc(x.t)}${x.g||x.p||x.n?`<small>${x.g?'🛒 Grocery run · ':''}${x.p?'+'+x.p+' Respect':''}${x.n?(x.p?' · ':'')+esc(x.n):''}</small>`:''}</b><button class="ed" data-e="${esc(x.id)}">${qpOpen===x.id?'Close':'Edit'}</button></div>`+(qpOpen===x.id?`<div class="qed"><div class="lbl" style="margin-top:4px">Title</div><input class="in" id="qeT" maxlength="40" value="${esc(x.t)}"><div class="lbl">Category</div>${catSel('qeC',x.cat)}<div class="lbl">Default note</div><input class="in" id="qeN" maxlength="200" value="${esc(x.n||'')}"><div class="lbl">Default points</div>${ptsSel('qeP',x.p)}<label class="tog"><input type="checkbox" id="qeG" ${x.g?'checked':''}> Opens the Grocery run builder</label><div class="row" style="margin-top:12px"><button class="btn" id="qeSave" style="margin:0;height:50px;font-size:16px">Save</button><button class="btn s" id="qeDel" style="margin:0;height:50px;font-size:16px;flex:0 0 38%;color:#ff8f80">Delete</button></div></div>`:'')).join('')).join(''):'<div class="none">No quick picks yet. Add one above, or reset to the starter list.</div>'}
+ <div class="lbl" style="margin-top:26px">Starter list</div><div id="qRst"><button class="btn s" id="qReset">↺ Reset to starter list</button></div>
+ <button class="btn" id="qDone">Done</button>`;
+ if($('#sheet').dataset.kind==='qp')$('#sbody').innerHTML=html;else sheet('qp',html);
+ const catVal=(id)=>{const v=$('#'+id).value;return v==='__new'?($('#'+id+'N').value.trim()||''):v};
+ ['qaC','qeC'].forEach(id=>{const e=$('#'+id);if(e)e.onchange=()=>{const n=$('#'+id+'N');n.hidden=e.value!=='__new';if(!n.hidden)n.focus()}});
+ $('#qaAdd').onclick=async()=>{const t=$('#qaT').value.trim(),c=catVal('qaC');if(!t){$('#qaT').focus();$('#qaT').style.borderColor='var(--o)';return}if(!c){$('#qaCN').focus();return}
+  if(await qpSave([...qpItems(),{id:'q'+uid(),t,cat:c,n:$('#qaN').value.trim(),p:+$('#qaP').value,...($('#qaG').checked?{g:1}:{})}])){toastMsg('Quick pick added',t);qpSheet()}};
+ $$('#sbody [data-e]').forEach(b=>b.onclick=()=>{qpOpen=qpOpen===b.dataset.e?null:b.dataset.e;qpSheet()});
+ if($('#qeSave'))$('#qeSave').onclick=async()=>{const t=$('#qeT').value.trim(),c=catVal('qeC');if(!t){$('#qeT').focus();return}if(!c){$('#qeCN').focus();return}
+  const id=qpOpen;if(await qpSave(qpItems().map(x=>x.id===id?{id,t,cat:c,n:$('#qeN').value.trim(),p:+$('#qeP').value,...($('#qeG').checked?{g:1}:{})}:x))){qpOpen=null;toastMsg('Saved',t);qpSheet()}};
+ if($('#qeDel'))$('#qeDel').onclick=async()=>{const id=qpOpen;if(await qpSave(qpItems().filter(x=>x.id!==id))){qpOpen=null;toastMsg('Quick pick deleted','');qpSheet()}};
+ $('#qReset').onclick=()=>{$('#qRst').innerHTML=`<div class="hint" style="color:#ffd3b4">Replace everything with the ${qpDefaults().length} starter picks? Your own picks and edits will be removed.</div><div class="row" style="margin-top:8px"><button class="btn" id="qYes" style="margin:0;height:50px;font-size:16px">Yes, reset</button><button class="btn s" id="qNo" style="margin:0;height:50px;font-size:16px">Keep mine</button></div>`;
+  $('#qNo').onclick=()=>qpSheet();$('#qYes').onclick=async()=>{if(await qpSave(null)){qpOpen=null;toastMsg('Quick picks reset','Starter list is back.');qpSheet()}}};
+ $('#qDone').onclick=qpBack}
+
 let draft=null;
 $('#newBtn').onclick=()=>newSheet();
 function newSheet(m,again){
@@ -376,7 +421,7 @@ function newSheet(m,again){
  editing=m&&!again?m.id:null;
  const dueVal=draft.due?new Date(draft.due-new Date(draft.due).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
  sheet('new',`<h2>${editing?'Edit mission':'New mission for <em>'+nm(draft.to)+'</em>'}</h2>
- ${editing?'':`<div class="lbl">Quick picks</div><div class="chips" id="tpl">${TPL[S.me].map((t,i)=>`<button data-i="${i}">${esc(t[0])}</button>`).join('')}</div>`}
+ ${editing?'':`<label class="lbl" for="qpSel">Quick pick</label><div class="qprow"><select class="in" id="qpSel" aria-label="Quick pick ideas">${qpOptions()}</select><button class="btn s" id="qpEdit">✎ Edit</button></div>`}
  <label class="lbl" for="fT">Mission</label><input class="in t" id="fT" maxlength="40" placeholder="Bring your wife coffee" value="${esc(draft.title)}">
  <label class="lbl" for="fN">Note</label><textarea class="in" id="fN" maxlength="200" placeholder="Iced americano please. I’m so sleepy">${esc(draft.note)}</textarea>
  <label class="lbl" for="fR">Reward line</label><input class="in" id="fR" maxlength="60" placeholder="${esc(nm(draft.from))} will appreciate this" value="${esc(draft.reward)}">
@@ -386,7 +431,8 @@ function newSheet(m,again){
  <label class="lbl" for="fD">Due <span style="text-transform:none;letter-spacing:0;font-family:Montserrat">(optional)</span></label><input class="in" id="fD" type="datetime-local" value="${dueVal}">
  <button class="btn" id="fGo">${editing?'Save mission':'Send mission'}</button>`);
  locBox();
- $$('#tpl button').forEach(b=>b.onclick=()=>{const t=TPL[S.me][b.dataset.i];if(t[0]==='Grocery run'&&hq)return hq.groceryMissionSheet();$('#fT').value=t[0];if(!$('#fN').value)$('#fN').value=t[1];setPts(t[2]);$$('#tpl button').forEach(x=>x.classList.toggle('on',x===b))});
+ if($('#qpSel')){$('#qpSel').onchange=e=>{const t=qpItems().find(x=>x.id===e.target.value);if(!t)return;if(t.g&&hq)return hq.groceryMissionSheet();$('#fT').value=t.t.slice(0,40);if(!$('#fN').value&&t.n)$('#fN').value=t.n;if(t.p)setPts(t.p)};
+  $('#qpEdit').onclick=()=>{keepDraft();qpSheet()}}
  $$('#fP button').forEach(b=>b.onclick=()=>setPts(+b.dataset.p));
  $('#fGo').onclick=saveDraft}
 function setPts(p){draft.pts=p;$$('#fP button').forEach(x=>x.classList.toggle('on',+x.dataset.p===p))}
@@ -460,7 +506,7 @@ function menuSheet(){sheet('menu',`<h2>Arpero <em>Family</em></h2><div class="hi
  <button id="mSound">${S.sound?'🔊':'🔇'} <span>Mission sounds: ${S.sound?'On':'Off'}</span></button>
  ${DEMO?`<button id="mSwap">🔁 <span>View as ${nm(other(S.me))}<small>Demo only</small></span></button><button id="mReset">↺ <span>Reset demo</span></button><a href="./">🔑 <span>Exit demo · sign in</span></a>`:`<button id="mOut">↩︎ <span>Sign out</span></button>`}</div>`);
  $('#mAlerts').onclick=alertsSheet;$('#mStats').onclick=statsSheet;$('#mGroc').onclick=()=>{closeSheet();hq&&hq.open('groc')};$('#mPan').onclick=()=>{closeSheet();hq&&hq.open('pantry')};$('#mCash').onclick=()=>{closeSheet();hq&&hq.open('cash')};$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
- if(DEMO){$('#mSwap').onclick=()=>{location.search='?demo=1&as='+other(S.me)};$('#mReset').onclick=()=>{localStorage.removeItem('afmDemo');localStorage.removeItem('afmDemoHQ');localStorage.removeItem('afmSeen');location.reload()}}
+ if(DEMO){$('#mSwap').onclick=()=>{location.search='?demo=1&as='+other(S.me)};$('#mReset').onclick=()=>{localStorage.removeItem('afmDemo');localStorage.removeItem('afmDemoHQ');localStorage.removeItem('afmQP');localStorage.removeItem('afmSeen');location.reload()}}
  else $('#mOut').onclick=()=>store.signOut()}
 
 /* ---------- location ---------- */
@@ -545,7 +591,7 @@ function demoSeed(){const h=36e5,d=864e5,n=Date.now(),at=(days,hr)=>{const x=new
 function demoStore(){const K='afmDemo';let list=JSON.parse(localStorage[K]||'null')||demoSeed();const emit=()=>{localStorage[K]=JSON.stringify(list);setTimeout(()=>onData(list.map(x=>({...x}))))};
  emit();return{save(m){const i=list.findIndex(x=>x.id===m.id);if(i<0)list.push(m);else list[i]={...list[i],...m};emit()},del(id){list=list.filter(x=>x.id!==id);emit()}}}
 
-if(DEMO){S.me=P.get('as')==='wife'?'wife':'oscar';store=demoStore();showApp();startHQ()}
+if(DEMO){S.me=P.get('as')==='wife'?'wife':'oscar';try{QP.items=JSON.parse(localStorage.afmQP||'null')}catch(_){}qpDb={save:async o=>{QP.items=o.items;if(o.items)localStorage.afmQP=JSON.stringify(o.items);else localStorage.removeItem('afmQP')}};store=demoStore();showApp();startHQ()}
 else{
  const V='https://www.gstatic.com/firebasejs/11.10.0/';
  const [{initializeApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
@@ -564,12 +610,15 @@ else{
  if(A.isSignInWithEmailLink(auth,location.href)){let e=localStorage.emailForSignIn||(prompt('Confirm your email to finish signing in')||'').trim().toLowerCase();if(e){try{await A.signInWithEmailLink(auth,e,location.href);localStorage.removeItem('emailForSignIn');history.replaceState(0,'',APPURL)}catch(x){msg(esc(errTxt(x)))}}}
  let unsub=null;
  A.onAuthStateChanged(auth,u=>{unsub&&unsub();unsub=null;
-  if(!u){if(hq){hq.stop();hq=null}alertsDb=null;AL.key='';$('#alertPill').hidden=true;document.body.classList.remove('pill');S.me=null;S.loaded=false;S.list=[];['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;return}
+  if(!u){if(hq){hq.stop();hq=null}alertsDb=null;qpDb=null;QP.items=null;AL.key='';$('#alertPill').hidden=true;document.body.classList.remove('pill');S.me=null;S.loaded=false;S.list=[];['#hud','#rail','#bar'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;return}
   S.me=(u.email||'').toLowerCase()===OSCAR?'oscar':'wife';
   store={email:u.email,save:m=>F.setDoc(dref(m.id),m,{merge:true}),del:id=>F.deleteDoc(dref(id)),signOut:()=>{closeSheet();A.signOut(auth)}};
   showApp();
   alertsDb={saveSub:o=>F.setDoc(F.doc(db,'families','arpero','push',o.id),o,{merge:true}),delSub:id=>F.deleteDoc(F.doc(db,'families','arpero','push',id)),saveKey:o=>F.setDoc(F.doc(db,'families','arpero','meta','alerts'),o,{merge:true})};
   F.onSnapshot(F.doc(db,'families','arpero','meta','alerts'),s=>{const d=s.exists()?s.data():{};AL.key=d.ghKey||'';AL.savedBy=d.savedBy||'';AL.savedAt=d.savedAt||0;if($('#sheet').dataset.kind==='alerts'&&!$('#alKey')?.value)alertsSheet()},()=>{});
+  qpDb={save:o=>F.setDoc(F.doc(db,'families','arpero','meta','quickpicks'),o,{merge:true})};
+  F.onSnapshot(F.doc(db,'families','arpero','meta','quickpicks'),s=>{const d=s.exists()?s.data():{};QP.items=Array.isArray(d.items)?d.items:null;
+   if($('#sheet').dataset.kind==='qp'&&!document.activeElement?.closest('#sbody'))qpSheet();else if($('#sheet').dataset.kind==='new'&&$('#qpSel')&&document.activeElement!==$('#qpSel')){const v=$('#qpSel').value;$('#qpSel').innerHTML=qpOptions();$('#qpSel').value=v}},()=>{});
   pill();setTimeout(refreshSub,2500);
   startHQ({listen:(n,cb)=>F.onSnapshot(F.collection(db,'families','arpero',n),s=>cb(s.docs.map(d=>d.data())),e=>console.warn('hq',n,e.code)),
    listenMeta:(n,cb)=>F.onSnapshot(F.doc(db,'families','arpero','meta',n),s=>cb(s.exists()?s.data():{}),()=>{}),

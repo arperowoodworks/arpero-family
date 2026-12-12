@@ -1,5 +1,5 @@
 // Network-first so updates show right away; falls back to cache when offline.
-const C='afm-v5';
+const C='afm-v6';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./hq.js','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/maplibre-gl.js','./vendor/maplibre-gl.css','./vendor/leaflet-maplibre-gl.js','./map-style.json','./fonts/oswald-latin.woff2','./fonts/montserrat-latin.woff2','./icon-192.png'])))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
