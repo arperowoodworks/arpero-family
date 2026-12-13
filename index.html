@@ -326,6 +326,7 @@ function openDetail(id,pan,quiet){const m=S.list.find(x=>x.id===id);if(!m)return
  const mine=m.from===S.me,forMe=m.to===S.me;let acts='';
  if(forMe&&m.status==='new')acts=`<button class="btn" data-a="accept">Accept mission</button><button class="btn s" data-a="done">Already done · mission complete</button>`;
  if(forMe&&m.status==='active')acts=`<button class="btn g" data-a="done">Mission complete</button>`;
+ if(!forMe&&mine&&open(m))acts=`<button class="btn g" data-a="done" id="markDone">✓ Mark complete for ${esc(nm(m.to))}</button>`+acts;
  if(mine&&open(m))acts+=`<div class="row"><button class="btn s" data-a="edit">Edit</button><button class="btn s" data-a="nudge">Re-send</button></div><button class="btn d" data-a="del">Call off mission</button>`;
  if(m.status==='done'&&mine)acts=`<button class="btn s" data-a="again">Send this mission again</button>`;
  const dir=m.lat!=null?`<a href="https://maps.apple.com/?daddr=${m.lat},${m.lng}&dirflg=d" target="_blank" rel="noopener">Directions ›</a>`:'';
@@ -333,7 +334,7 @@ function openDetail(id,pan,quiet){const m=S.list.find(x=>x.id===id);if(!m)return
  <div class="facts">${m.addr?`<div><span>Location</span><span>${esc(m.addr)}<br>${dir}</span></div>`:''}
  ${m.due?`<div><span>Due</span><span>${esc(fmtDue(m.due))}</span></div>`:''}
  <div><span>Reward</span><span>+${+m.pts||0} respect</span></div>
- <div><span>Status</span><span>${{new:forMe?'Waiting on you':'Waiting on '+nm(m.to),active:'Accepted'+(m.acceptedAt?' '+fmtDue(m.acceptedAt):''),done:'Passed '+fmtDue(m.doneAt),cancelled:'Called off'}[m.status]}</span></div></div>
+ <div><span>Status</span><span>${{new:forMe?'Waiting on you':'Waiting on '+nm(m.to),active:'Accepted'+(m.acceptedAt?' '+fmtDue(m.acceptedAt):''),done:'Passed '+fmtDue(m.doneAt)+(m.completedBy&&m.completedBy!==m.to?' · marked by '+nm(m.completedBy):''),cancelled:'Called off'}[m.status]}</span></div></div>
  ${m.kind==='grocery'&&hq?`<div id="ckBox" style="margin-top:14px">${hq.checklistHTML(m)}</div>${hq.tripHTML(m)}`:''}${acts}</div>`;
  if(quiet&&$('#sheet').dataset.kind==='detail'){$('#sbody').innerHTML=html}else sheet('detail',html);
  if(m.kind==='grocery'&&hq)hq.bindChecklist(m);
@@ -342,11 +343,11 @@ function openDetail(id,pan,quiet){const m=S.list.find(x=>x.id===id);if(!m)return
 async function act(m,a){
  if(a==='accept'){await store.save({id:m.id,status:'active',acceptedAt:Date.now()});toastMsg('Mission accepted','Go get it done.');buzz(1)}
  if(a==='done'){if(m.kind==='grocery'&&hq){const left=hq.leftFor(m);if(left&&!confirm(left+' item'+(left>1?'s':'')+' still unchecked. Mission complete anyway?'))return}
-  await store.save({id:m.id,status:'done',doneAt:Date.now()});if(hq)await hq.afterComplete(m);closeSheet();passed(m)}
+  await store.save({id:m.id,status:'done',doneAt:Date.now(),completedBy:S.me,completedAt:Date.now()});if(hq)await hq.afterComplete(m);closeSheet();passed(m);if(m.to!==S.me)toastMsg('Mission passed for '+nm(m.to),'+'+(+m.pts||0)+' Respect for '+nm(m.to))}
  if(a==='edit')newSheet(m);
  if(a==='nudge'){await store.save({id:m.id,created:Date.now(),status:'new'});missionAlert(m);toastMsg('Re-sent','It’ll pop up as a new quest for '+nm(m.to)+'.')}
  if(a==='del'){if(confirm('Call off “'+m.title+'”?')){await store.del(m.id);closeSheet()}}
- if(a==='again'){const n={...m,id:uid(),status:'new',created:Date.now(),from:S.me,to:m.to,due:null,acceptedAt:null,doneAt:null};newSheet(n,true)}
+ if(a==='again'){const n={...m,id:uid(),status:'new',created:Date.now(),from:S.me,to:m.to,due:null,acceptedAt:null,doneAt:null,completedBy:null,completedAt:null};newSheet(n,true)}
 }
 
 /* ---------- mission passed ---------- */
