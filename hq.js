@@ -88,9 +88,88 @@ const CSS=`
 .ckrow .q{font:600 15px Oswald;color:var(--o2);margin-left:auto;flex:0 0 auto}
 .ckrow .sb{font-size:12.5px;color:#a7b0c8}
 .empty2{text-align:center;color:#a7b0c8;padding:26px 8px}
+
+/* ---------- scoreboard + goals ---------- */
+#hqtabs button{font-size:11px;letter-spacing:.06em;padding:0 1px;min-width:0}
+#hqtabs button svg{width:21px;height:21px}
+#hqtabs .n{right:6px}
+.hq-sec .gl{color:var(--o2)}
+.gbar{height:12px;background:#0d1428;border:1px solid #2c3858;margin-top:8px;overflow:hidden;transform:skewX(-12deg)}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--gold));transition:width .35s}
+.gbar.sm{height:8px;margin-top:6px}
+.sbhero{position:relative;background:linear-gradient(160deg,#26335a,#161e38 70%);border-top:3px solid var(--gold);padding:18px 16px 16px;margin:4px 0 6px;box-shadow:0 10px 24px rgba(0,0,0,.3);overflow:hidden}
+.sbstrip{position:absolute;top:0;right:0;width:120px;height:100%;opacity:.08;background:repeating-linear-gradient(135deg,#fff 0 10px,transparent 10px 22px);pointer-events:none}
+.sbk{font:600 12px/1 Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.sbtot{font:700 68px/.95 Oswald,sans-serif;color:#fff;margin-top:6px;letter-spacing:.01em;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sbrank{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rkbadge{font:600 11px/1 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;background:var(--gold);color:#1a1205;padding:5px 7px}
+.sbrank b{font:600 22px/1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.sbnx{font-size:12.5px;color:#c3cbe0;margin-top:6px}
+.sbrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+.sbrow b{display:block;font:700 24px/1 Oswald,sans-serif}
+.sbrow span{display:block;font:500 10.5px/1.2 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a7b0c8;margin-top:3px}
+.split{display:flex;height:14px;background:#0d1428;transform:skewX(-12deg);overflow:hidden;margin:4px 2px 0}
+.split i{display:block;height:100%}.split .so,.splitl .so{background:#7fa6ff}.split .sw,.splitl .sw{background:var(--o)}
+.splitl{display:flex;justify-content:space-between;font:600 13px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-top:8px;color:#dfe5f5}
+.splitl i{display:inline-block;width:10px;height:10px;margin:0 6px}
+.crews{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.crew{background:linear-gradient(180deg,#232d4b,#1b2440);border-top:3px solid #7fa6ff;padding:12px 11px;min-width:0}
+.crew.wife{border-top-color:var(--o)}
+.ch{display:flex;align-items:center;gap:9px}
+.cav{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 18px Oswald,sans-serif;background:#1d2c52;border:2px solid #7fa6ff;color:#fff}
+.crew.wife .cav{border-color:var(--o);background:#3a2418}
+.cav.sm{width:32px;height:32px;font-size:16px}
+.cav.sm.wife{border-color:var(--o);background:#3a2418}
+.cn{font:600 20px/1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.cr{font:500 11px/1.2 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--o2);margin-top:3px}
+.cs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;text-align:center}
+.cs b{display:block;font:700 22px/1 Oswald,sans-serif}.cs b i{font-style:normal;font-size:13px}
+.cs span{display:block;font:500 9.5px/1.15 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a7b0c8;margin-top:3px}
+.cx{font-size:11.5px;color:#a7b0c8;margin-top:6px;line-height:1.3}.cx+.cx{margin-top:2px}.cx.nx{color:#c3cbe0}
+.gsnaps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gsnaps.one{grid-template-columns:1fr;margin-top:10px}
+.gsnap{background:linear-gradient(180deg,#232d4b,#1b2440);border-top:3px solid var(--o);padding:12px;text-align:left;min-width:0}
+.gst{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.gst span{font:600 14px/1 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#dfe5f5}
+.gst b{font:700 26px/1 Oswald,sans-serif}.gst small{font-size:15px;color:#a7b0c8;font-weight:500}
+.gsb{font-size:11.5px;color:#a7b0c8;margin-top:6px}
+.wins{padding:4px 14px}
+.win{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.win:last-child{border-bottom:0}
+.wb{flex:1;min-width:0}.wt{font:600 17px/1.15 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+.ws{font-size:12px;color:#a7b0c8;margin-top:2px}
+.win b{font:700 18px Oswald,sans-serif;color:var(--gold)}
+.gseg{display:grid;background:#0d1428;border:1px solid var(--line);margin:2px 0 8px}
+.gseg button{height:44px;font:600 15px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a7b0c8}
+.gseg button.on{background:var(--o);color:#fff}
+.gown{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.gown button{flex:1;height:36px;font:500 13px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#c3cbe0;background:var(--panel2);border:1px solid var(--line);border-radius:3px;white-space:nowrap;padding:0 6px}
+.gown button.on{border-color:var(--gold);color:var(--gold);background:#2a2a3a}
+.gsum{display:flex;align-items:center;gap:10px;margin:0 2px 4px;font:500 12px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a7b0c8}
+.gsum .gbar{flex:1;margin-top:0}
+.gcard{position:relative;background:linear-gradient(180deg,#232d4b,#1b2440);border-top:3px solid var(--o);padding:12px 13px 12px;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.gcard[data-term=long]{border-top-color:var(--gold)}.gcard[data-term=medium]{border-top-color:#7fa6ff}
+.gcard.done{border-top-color:var(--ok)}
+.gtop{display:flex;gap:6px;flex-wrap:wrap}
+.gb{font:600 11px/1 Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 7px;background:#2c3858;color:#dfe5f5}
+.gb.hz-short{background:var(--o);color:#fff}.gb.hz-long{background:var(--gold);color:#1a1205}.gb.hz-medium{background:#7fa6ff;color:#0b1730}
+.gb.own{background:transparent;border:1px solid #4a5886}.gb.ok{background:var(--ok);color:#06281a}
+.gnm{font:600 22px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin-top:9px;overflow-wrap:anywhere}
+.gnums{display:flex;align-items:baseline;gap:7px;margin-top:8px}
+.gnums b{font:700 26px/1 Oswald,sans-serif}.gnums span{font-size:13px;color:#c3cbe0;flex:1}
+.gnums em{font:700 20px/1 Oswald,sans-serif;font-style:normal;color:var(--gold)}
+.gsub{font-size:12.5px;color:#a7b0c8;margin-top:7px}
+.gacts{display:flex;gap:6px;margin-top:11px}
+.ga{flex:1;min-width:0;height:42px;background:#0d1428;border:1px solid var(--line);border-radius:3px;font:600 15px/1 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e6ebf7;padding:0 2px;white-space:nowrap}
+.ga.plus{background:var(--o);border-color:var(--o);color:#fff}
+.ga.ok{border-color:var(--ok);color:var(--ok)}
+.gempty{text-align:center;color:#a7b0c8;font-size:14px}.gempty .btn{margin-top:12px;height:46px;font-size:16px}
+.ghint{text-align:center;color:#8d97b3;font-size:12px;margin:12px 0 0}
+.gterm button,.gown2 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 12px;min-height:44px;justify-content:center}
+.gterm button small{font:500 10px Montserrat,sans-serif;letter-spacing:0;text-transform:none;opacity:.85}
+@media (min-width:760px){#hqtabs{justify-content:center}#hqtabs button{flex:0 0 124px}#hqb{padding-left:max(14px,calc(50% - 380px));padding-right:max(14px,calc(50% - 380px))}#hq .hqh{padding-left:max(16px,calc(50% - 380px));padding-right:max(16px,calc(50% - 380px))}}
 `;
 const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const IC={map:'<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"/></svg>',box:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>',cash:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/></svg>'};
+const IC={map:'<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"/></svg>',box:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>',score:'<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>',goals:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',cash:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/></svg>'};
 
 export async function init(ctx){
  const {esc,nm,uid,DEMO,data}=ctx;
@@ -120,7 +199,7 @@ function shelfFor(name,cat,loc){const r=SL.find(x=>x[0].test(name||''));const a=
  loc=loc||a[3];let d=loc==='freezer'?a[2]:loc==='fridge'?a[1]:a[0];if(!d){loc=a[3];d=loc==='freezer'?a[2]:loc==='fridge'?a[1]:a[0]}return{loc,days:d||30}}
 function withExp(o){if(o&&o.name&&!o.loc&&o.exp)o={...o,loc:shelfFor(o.name,o.cat).loc};if(o&&!o.exp&&+o.qty>0&&o.name&&(o.cat||guessCat(o.name))!=='Household'){const b=o.btype&&BT.find(x=>x[0]===o.btype);const s=b?{days:b[1],loc:b[2]}:shelfFor(o.name,o.cat,o.loc);o={...o,exp:addDays(today(),s.days),loc:o.loc||s.loc}}return o}
 function freshExp(i){const b=i.btype&&BT.find(x=>x[0]===i.btype);return addDays(today(),b?b[1]:shelfFor(i.name,i.cat,i.loc).days)}
-const dLabel=d=>d<0?`${-d} day${d<-1?'s':''} past`:d===0?'Today':d===1?'Tomorrow':`${d} days`;
+const goalDay=d=>d<0?`${-d} day${d<-1?'s':''} past`:d===0?'Today':d===1?'Tomorrow':`${d} days`;
 const LOCN={fridge:'Fridge',pantry:'Pantry',freezer:'Freezer'};
 const SCATS=[['tools','Tools & shop','🪚'],['food','Food out & coffee','☕'],['gadgets','Gadgets','🎧'],['clothes','Clothes','👕'],['other','Other','🛍️']];
 const chiDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}),chiYm=()=>chiDay().slice(0,7);
@@ -198,17 +277,143 @@ function totalOf(txt){const L=txt.split('\n'),num=s=>{const m=s.replace(/,/g,'')
   if(ex)await put('shop',{...ex,qty:(ex.qty||1)+qty});else await put('shop',{id:uid(),name,cat,store,qty,note,by:S.me,at:Date.now(),done:false});
   data.putMeta('grocmem',{[gkey(name).replace(/[.\/~*\[\]]/g,'_')]:{name,cat,store,n:(gmem(name).n||0)+1,at:Date.now()}})}
 
+ /* ---------- Scoreboard + Goals (same data as Classic: meta/settings.pg) ---------- */
+ const OWN=['oscar','wife','both'],OWNL={oscar:'Oscar',wife:'Kerissa',both:'Both'};
+ const TERMS=[['short','Short-term','Under 1 year'],['medium','Medium-term','1–3 years'],['long','Long-term','3+ years']];
+ const termOf=g=>TERMS.some(t=>t[0]===g.term)?g.term:'short';
+ const pgDone=g=>(+g.target>0&&(+g.saved||0)>=+g.target)||!!g.done;
+ const allGoals=()=>OWN.flatMap(k=>pgOf(k).goals.filter(g=>g&&g.id).map(g=>({...g,o:k})));
+ const findGoal=(k,id)=>pgOf(k).goals.find(g=>g.id===id);
+ // Write only pg.<owner> (Firestore merges nested maps), keeping sweep/gm and every other goal field intact.
+ // Demo backend merges meta docs shallowly, so always send the whole pg map (other owners copied as stored). Firestore merges nested maps either way.
+ async function pgWriteMany(upd){const pg=JSON.parse(JSON.stringify(S.meta.pg||{}));
+  for(const [k,goals] of Object.entries(upd)){const c={...pgOf(k)};delete c.seed;pg[k]={...JSON.parse(JSON.stringify(c)),goals:JSON.parse(JSON.stringify(goals))}}
+  S.meta={...S.meta,pg};try{await data.putMeta('settings',{pg})}catch(e){ctx.toastMsg('Couldn’t save goal',e.code||e.message||'')}}
+ const pgWrite=(k,goals)=>pgWriteMany({[k]:goals});
+ const pgPct=g=>{const t=+g.target||0;if(g.done&&!t)return 100;return t?Math.max(0,Math.min(100,(+g.saved||0)/t*100)):0};
+ const stepOf=g=>{const t=+g.target||0;return t>=5000?250:t>=1000?100:t>=200?50:t>=50?10:t>0?5:25};
+ const fmtGoalDate=d=>new Date(d+'T12:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'});
+ let gView=localStorage.afmGoalView||'all',gOwn='all';
+ function goalCard(g){const t=+g.target||0,sv=+g.saved||0,done=pgDone(g),p=pgPct(g),tl=TERMS.find(x=>x[0]===termOf(g))[1],st=stepOf(g);
+  const left=t?Math.max(0,t-sv):0;
+  let pace='';if(g.date&&t&&!done){const mo=Math.max(1,Math.ceil((new Date(g.date+'T12:00')-Date.now())/2.63e9));pace=' · '+usd(left/mo)+'/mo to make it'}
+  return '<div class="gcard '+(done?'done':'')+'" data-term="'+termOf(g)+'">'+
+   '<div class="gtop"><span class="gb hz-'+termOf(g)+'">'+tl+'</span><span class="gb own '+g.o+'">'+OWNL[g.o]+'</span>'+(done?'<span class="gb ok">✓ Complete</span>':'')+'</div>'+
+   '<div class="gnm">'+esc(g.name)+'</div>'+
+   '<div class="gnums"><b>'+usd(sv)+'</b><span>'+(t?'of '+usd(t)+' saved':'saved · no target set')+'</span><em>'+(t?Math.round(p)+'%':'')+'</em></div>'+
+   '<div class="gbar"><i style="width:'+p+'%"></i></div>'+
+   '<div class="gsub">'+(g.date?'Target date '+fmtGoalDate(g.date):'No target date')+(t&&!done?' · '+usd(left)+' to go':'')+pace+'</div>'+
+   '<div class="gacts">'+(done?'<button class="ga" data-greopen="'+g.o+':'+g.id+'">Reopen</button>':'<button class="ga" data-gstep="'+g.o+':'+g.id+':-1" aria-label="Subtract '+usd(st)+'">−'+usd(st)+'</button><button class="ga plus" data-gstep="'+g.o+':'+g.id+':1" aria-label="Add '+usd(st)+'">+'+usd(st)+'</button><button class="ga" data-gadd="'+g.o+':'+g.id+'">Add $</button><button class="ga ok" data-gdone="'+g.o+':'+g.id+'">✓ Done</button>')+'<button class="ga" data-gedit="'+g.o+':'+g.id+'">Edit</button></div>'+
+  '</div>'}
+ function vGoals(){const G=allGoals().filter(g=>gOwn==='all'||g.o===gOwn);
+  const views=[['all','All'],['short','Short-term'],['long','Long-term']];
+  if(allGoals().some(g=>termOf(g)==='medium'))views.splice(2,0,['medium','Medium']);
+  if(!views.some(v=>v[0]===gView))gView='all';
+  const shown=TERMS.filter(([t])=>gView==='all'||gView===t);
+  const act=allGoals().filter(g=>!pgDone(g)).length;
+  head('Family','goals','Short-term · long-term',act,'active');
+  let h='<div class="gseg" style="grid-template-columns:repeat('+views.length+',1fr)">'+views.map(([k,l])=>'<button data-gv="'+k+'" class="'+(gView===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+  '<div class="gown">'+[['all','Everyone'],['both','Shared'],['oscar','Oscar'],['wife','Kerissa']].map(([k,l])=>'<button data-go2="'+k+'" class="'+(gOwn===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  for(const [t,l,sub] of shown){const L=G.filter(g=>termOf(g)===t),op=L.filter(g=>!pgDone(g)),fin=L.filter(pgDone);
+   const saved=L.reduce((a,g)=>a+(+g.saved||0),0),tgt=L.reduce((a,g)=>a+(+g.target||0),0);
+   if(t==='medium'&&!L.length&&gView==='all'&&gOwn==='all')continue;
+   h+='<div class="hq-sec gsec"><span class="gl">'+l+' goals</span><span>'+sub+' · '+fin.length+'/'+L.length+' done</span></div>';
+   if(L.length&&tgt)h+='<div class="gsum"><span>'+usd(saved)+' saved of '+usd(tgt)+'</span><div class="gbar sm"><i style="width:'+Math.min(100,saved/tgt*100)+'%"></i></div></div>';
+   h+=op.length||fin.length?[...op,...fin].map(goalCard).join(''):'<div class="panel gempty">No '+l.toLowerCase()+' goals'+(gOwn!=='all'?' for '+({both:'shared goals',oscar:'Oscar',wife:'Kerissa'})[gOwn]:'')+' yet.<br><button class="btn s" data-gnew="'+t+'">+ Add a '+l.toLowerCase()+' goal</button></div>'}
+  h+='<button class="btn" id="gNew">+ New goal</button><p class="ghint">Same goals as the Classic app · Budget → Goals. Changes show on every phone.</p>';
+  body(h);
+  $$('[data-gv]').forEach(b=>b.onclick=()=>{gView=b.dataset.gv;localStorage.afmGoalView=gView;vGoals()});
+  $$('[data-go2]').forEach(b=>b.onclick=()=>{gOwn=b.dataset.go2;vGoals()});
+  $$('[data-gnew]').forEach(b=>b.onclick=()=>goalSheet(ctx.me(),null,b.dataset.gnew));
+  $('#gNew').onclick=()=>goalSheet(ctx.me(),null,gView==='long'?'long':gView==='medium'?'medium':'short');
+  $$('[data-gstep]').forEach(b=>b.onclick=async()=>{const [k,id,d]=b.dataset.gstep.split(':'),g=findGoal(k,id);if(!g)return;const nv=Math.max(0,+((+g.saved||0)+(+d)*stepOf(g)).toFixed(2)),was=pgDone(g);
+   await pgWrite(k,pgOf(k).goals.map(x=>x.id===id?{...x,saved:nv}:x));ctx.buzz&&ctx.buzz(1);
+   const ng=findGoal(k,id);if(ng&&pgDone(ng)&&!was)ctx.toastMsg('🏆 Goal reached',ng.name)});
+  $$('[data-gadd]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.gadd.split(':');goalAddSheet(k,id)});
+  $$('[data-gedit]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.gedit.split(':');goalSheet(k,findGoal(k,id))});
+  $$('[data-gdone]').forEach(b=>b.onclick=async()=>{const [k,id]=b.dataset.gdone.split(':'),g=findGoal(k,id);if(!g)return;
+   await pgWrite(k,pgOf(k).goals.map(x=>x.id===id?{...x,done:true,savedBeforeDone:+x.saved||0,...(+x.target>0?{saved:Math.max(+x.saved||0,+x.target)}:{})}:x));ctx.toastMsg('🏆 Goal complete',g.name);ctx.buzz&&ctx.buzz(2)});
+  $$('[data-greopen]').forEach(b=>b.onclick=async()=>{const [k,id]=b.dataset.greopen.split(':');
+   await pgWrite(k,pgOf(k).goals.map(x=>{if(x.id!==id)return x;const y={...x,done:false};if(+x.target>0&&(+x.saved||0)>=+x.target)y.saved=x.savedBeforeDone!=null&&+x.savedBeforeDone<+x.target?+x.savedBeforeDone:0;delete y.savedBeforeDone;return y}))});
+ }
+ function goalAddSheet(k,id){const g=findGoal(k,id);if(!g)return;const st=stepOf(g);
+  ctx.sheet('goal-add','<h2>Add to <em>'+esc(g.name)+'</em></h2><div class="hint">'+usd(+g.saved||0)+' saved'+(+g.target?' of '+usd(+g.target):'')+'</div>'+
+   '<div class="chips" style="margin-top:12px">'+[st,st*2,st*5,st*10].map(v=>'<button data-qa="'+v+'">+'+usd(v)+'</button>').join('')+'</div>'+
+   '<label class="lbl" for="gaAmt">Amount ($)</label><input class="in" id="gaAmt" type="number" inputmode="decimal" placeholder="'+st+'">'+
+   '<button class="btn" id="gaOk">Add to goal</button>');
+  $$('#sbody [data-qa]').forEach(b=>b.onclick=()=>{$('#gaAmt').value=b.dataset.qa});
+  $('#gaOk').onclick=async()=>{const a=+$('#gaAmt').value;if(!a){$('#gaAmt').focus();return}const was=pgDone(g);
+   await pgWrite(k,pgOf(k).goals.map(x=>x.id===id?{...x,saved:Math.max(0,+((+x.saved||0)+a).toFixed(2))}:x));ctx.closeSheet();
+   const ng=findGoal(k,id);ctx.toastMsg(ng&&pgDone(ng)&&!was?'🏆 Goal reached':(a>0?'+':'−')+usd(Math.abs(a)),g.name)}}
+ function goalSheet(k,g,term){const ex=!!(g&&g.id);g=g||{};const tm=ex?termOf(g):term||'short',own=ex?k:'both';
+  ctx.sheet('goal-edit','<h2>'+(ex?'Edit':'New')+' <em>goal</em></h2>'+
+   '<label class="lbl" for="gnN">Goal</label><input class="in t" id="gnN" maxlength="60" autocomplete="off" placeholder="e.g. Family vacation" value="'+esc(g.name||'')+'">'+
+   '<label class="lbl">Time frame</label><div class="chips gterm">'+TERMS.map(([t,l,h])=>'<button type="button" data-gt="'+t+'" class="'+(t===tm?'on':'')+'">'+l+'<small>'+h+'</small></button>').join('')+'</div>'+
+   '<label class="lbl">Whose goal</label><div class="chips gown2">'+[['both','Shared (both)'],['oscar','Oscar'],['wife','Kerissa']].map(([o,l])=>'<button type="button" data-gw="'+o+'" class="'+(o===own?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+   '<div class="row"><div><label class="lbl" for="gnT">Target ($)</label><input class="in" id="gnT" type="number" inputmode="decimal" placeholder="How much?" value="'+(+g.target||'')+'"></div>'+
+   '<div><label class="lbl" for="gnS">Saved so far ($)</label><input class="in" id="gnS" type="number" inputmode="decimal" placeholder="0" value="'+(ex?(+g.saved||0):'')+'"></div></div>'+
+   '<label class="lbl" for="gnD">Target date (optional)</label><input class="in" id="gnD" type="date" value="'+esc(g.date||'')+'">'+
+   '<button class="btn" id="gnOk">'+(ex?'Save goal':'Add goal')+'</button>'+(ex?'<button class="btn d" id="gnDel">Delete goal</button>':''));
+  $$('#sbody [data-gt]').forEach(b=>b.onclick=()=>$$('#sbody [data-gt]').forEach(x=>x.classList.toggle('on',x===b)));
+  $$('#sbody [data-gw]').forEach(b=>b.onclick=()=>$$('#sbody [data-gw]').forEach(x=>x.classList.toggle('on',x===b)));
+  $('#gnOk').onclick=async()=>{const name=$('#gnN').value.trim();if(!name){$('#gnN').focus();return}
+   const t=$('#sbody [data-gt].on')?.dataset.gt||'short',o=$('#sbody [data-gw].on')?.dataset.gw||own;
+   const ng={...g,id:g.id||uid(),name,term:t,target:Math.max(0,+$('#gnT').value||0),saved:Math.max(0,+$('#gnS').value||0),date:$('#gnD').value||''};
+   if(ng.done&&ng.target>0&&ng.saved<ng.target)ng.done=false;
+   const upd={};if(ex&&o!==k)upd[k]=pgOf(k).goals.filter(x=>x.id!==g.id);
+   const L=[...pgOf(o).goals],i=L.findIndex(x=>x.id===ng.id);i>=0?L[i]=ng:L.push(ng);upd[o]=L;await pgWriteMany(upd);
+   if(gView!=='all'&&gView!==t){gView=t;localStorage.afmGoalView=gView}
+   ctx.closeSheet();ctx.toastMsg(ex?'Goal saved':'Goal added',name)};
+  if(ex)$('#gnDel').onclick=async()=>{if(!confirm('Delete “'+g.name+'”?'))return;await pgWrite(k,pgOf(k).goals.filter(x=>x.id!==g.id));ctx.closeSheet();ctx.toastMsg('Goal deleted',g.name)}}
+
+ /* ---------- scoreboard ---------- */
+ const RANKS=[[0,'Rookie'],[250,'Errand Runner'],[750,'Hustler'],[1500,'Fixer'],[3000,'Top Earner'],[6000,'Family Legend']];
+ const rankOf=p=>{let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(p>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{name:r[1],at:r[0],next:n}};
+ function mStats(k){const L=((ctx.missions&&ctx.missions())||[]),d=L.filter(m=>m.to===k&&m.status==='done'),pts=d.reduce((a,m)=>a+(+m.pts||0),0);
+  const dk=t=>new Date(t).toLocaleDateString('en-CA'),days=new Set(d.filter(m=>m.doneAt).map(m=>dk(m.doneAt)));let st=0;const x=new Date();
+  if(!days.has(dk(x)))x.setDate(x.getDate()-1);while(days.has(dk(x))){st++;x.setDate(x.getDate()-1)}
+  const wk=Date.now()-7*864e5,week=d.filter(m=>(+m.doneAt||0)>=wk);
+  return{n:d.length,pts,st,rank:rankOf(pts),wkN:week.length,wkPts:week.reduce((a,m)=>a+(+m.pts||0),0),open:L.filter(m=>m.to===k&&(m.status==='new'||m.status==='active')).length}}
+ function crewCard(k){const s=mStats(k),r=s.rank,pct=r.next?Math.min(100,(s.pts-r.at)/(r.next[0]-r.at)*100):100;
+  return '<div class="crew '+k+'"><div class="ch"><span class="cav">'+OWNL[k][0]+'</span><div><div class="cn">'+OWNL[k]+'</div><div class="cr">'+r.name+'</div></div></div>'+
+   '<div class="cs"><div><b>'+s.n+'</b><span>Missions passed</span></div><div><b>'+s.pts.toLocaleString()+'</b><span>Respect</span></div><div><b>'+s.st+'<i>🔥</i></b><span>Day streak</span></div></div>'+
+   '<div class="gbar sm"><i style="width:'+pct+'%"></i></div><div class="cx">'+(r.next?(r.next[0]-s.pts).toLocaleString()+' respect to go':'Max rank · Legend')+'</div><div class="cx nx">'+(r.next?'Next: '+r.next[1]:'Legend status')+'</div><div class="cx">'+s.open+' open mission'+(s.open===1?'':'s')+'</div></div>'}
+ function goalSnap(t,l){const L=allGoals().filter(g=>termOf(g)===t),done=L.filter(pgDone).length,tg=L.reduce((a,g)=>a+(+g.target||0),0),sv=L.reduce((a,g)=>a+(+g.target>0?Math.min(+g.saved||0,+g.target):0),0);
+  const pc=tg?Math.min(100,sv/tg*100):L.length?done/L.length*100:0;
+  return '<button class="gsnap" data-gs="'+t+'"><div class="gst"><span>'+l+'</span><b>'+done+'<small>/'+L.length+'</small></b></div><div class="gbar sm"><i style="width:'+pc+'%"></i></div><div class="gsb">'+(L.length?(L.length-done)+' active · '+done+' done':'No goals yet')+' ›</div></button>'}
+ function vScore(){const o=mStats('oscar'),w=mStats('wife'),tot=o.pts+w.pts,n=o.n+w.n,r=rankOf(tot),pct=r.next?Math.min(100,(tot-r.at)/(r.next[0]-r.at)*100):100;
+  const share=tot?Math.round(o.pts/tot*100):50;
+  head('Crew','scoreboard','Oscar + Kerissa · one team',tot.toLocaleString(),'respect');
+  const L=((ctx.missions&&ctx.missions())||[]);
+  const wins=L.filter(m=>m.status==='done'&&m.doneAt).sort((a,b)=>(+b.doneAt)-(+a.doneAt)).slice(0,5);
+  const ago=t=>{const d=Math.round((new Date(new Date().toDateString())-new Date(new Date(t).toDateString()))/864e5);return d<=0?'Today':d===1?'Yesterday':d+' days ago'};
+  body('<div class="sbhero"><div class="sbstrip"></div><div class="sbk">Arpero team respect</div><div class="sbtot">'+tot.toLocaleString()+'</div>'+
+    '<div class="sbrank"><span class="rkbadge">Crew rank</span><b>'+r.name+'</b></div>'+
+    '<div class="gbar"><i style="width:'+pct+'%"></i></div><div class="sbnx">'+(r.next?(r.next[0]-tot).toLocaleString()+' respect to '+r.next[1]:'Max crew rank reached')+'</div>'+
+    '<div class="sbrow"><div><b>'+n+'</b><span>Missions passed</span></div><div><b>'+(o.wkN+w.wkN)+'</b><span>Passed this week</span></div><div><b>+'+(o.wkPts+w.wkPts).toLocaleString()+'</b><span>Respect this week</span></div></div></div>'+
+   '<div class="hq-sec"><span class="gl">Crew contribution</span><span>one crew</span></div>'+
+   '<div class="split"><i class="so" style="width:'+share+'%"></i><i class="sw" style="width:'+(100-share)+'%"></i></div>'+
+   '<div class="splitl"><span><i class="so"></i>Oscar '+o.pts.toLocaleString()+'</span><span>Kerissa '+w.pts.toLocaleString()+'<i class="sw"></i></span></div>'+
+   '<div class="crews">'+crewCard('oscar')+crewCard('wife')+'</div>'+
+   '<div class="hq-sec"><span class="gl">Goals</span><span>tap to open</span></div>'+
+   '<div class="gsnaps">'+goalSnap('short','Short-term')+goalSnap('long','Long-term')+'</div>'+
+   (allGoals().some(g=>termOf(g)==='medium')?'<div class="gsnaps one">'+goalSnap('medium','Medium-term')+'</div>':'')+
+   '<div class="hq-sec"><span class="gl">Recent wins</span></div>'+
+   '<div class="panel wins">'+(wins.length?wins.map(m=>'<div class="win"><span class="cav sm '+(m.to==='wife'?'wife':'oscar')+'">'+((OWNL[m.to]||'?')[0])+'</span><div class="wb"><div class="wt">'+esc(m.title)+'</div><div class="ws">'+(OWNL[m.to]||'')+' · '+ago(m.doneAt)+'</div></div><b>+'+(+m.pts||0).toLocaleString()+'</b></div>').join(''):'<div class="empty2">No missions passed yet. Go get the first one!</div>')+'</div>');
+  $$('[data-gs]').forEach(b=>b.onclick=()=>{gView=b.dataset.gs;localStorage.afmGoalView=gView;open('goals')});
+ }
+
  /* ---------- overlay shell ---------- */
  const root=document.createElement('div');root.id='hq';
  root.innerHTML=`<div class="hqh" id="hqh"></div><div id="hqb"></div><div id="hqtabs"></div>`;document.body.append(root);
- const TABS=[['map','Map',IC.map],['groc','Groceries',IC.cart],['pantry','Pantry',IC.box],['cash','Cash',IC.cash]];
+ const TABS=[['map','Map',IC.map],['score','Score',IC.score],['goals','Goals',IC.goals],['groc','Groceries',IC.cart],['pantry','Pantry',IC.box],['cash','Cash',IC.cash]];
  function tabsHTML(){const n=groceryRows().length,s=soonItems(2).length;
   return TABS.map(([k,l,ic])=>`<button data-t="${k}" class="${tab===k?'on':''}">${ic}${l}${k==='groc'&&n?`<span class="n">${n}</span>`:''}${k==='pantry'&&s?`<span class="n">${s}</span>`:''}</button>`).join('')}
  $('#hqtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='map')return close();open(b.dataset.t)};
  function open(t='groc'){tab=t;hqOn=true;root.classList.add('on');$('#hqb').scrollTop=0;draw();ctx.onOpen&&ctx.onOpen()}
  function close(){hqOn=false;root.classList.remove('on');ctx.closeSheet()}
  const isOpen=()=>hqOn;
- function draw(){const sc=$('#hqb').scrollTop;({groc:vGroc,pantry:vPantry,cash:vCash})[tab]();$('#hqtabs').innerHTML=tabsHTML();$('#hqb').scrollTop=sc}
+ function draw(){const sc=$('#hqb').scrollTop;({groc:vGroc,pantry:vPantry,cash:vCash,score:vScore,goals:vGoals})[tab]();$('#hqtabs').innerHTML=tabsHTML();$('#hqb').scrollTop=sc}
  const head=(t,em,k,cnt,cl)=>{$('#hqh').innerHTML=`<div><h1>${t} <em>${em}</em></h1><div class="k">${k}</div></div>${cnt!=null?`<div class="cnt">${cnt}<small>${cl}</small></div>`:''}`};
  const body=h=>{$('#hqb').innerHTML=h};
 
@@ -304,7 +509,7 @@ function totalOf(txt){const L=txt.split('\n'),num=s=>{const m=s.replace(/,/g,'')
  const LOCS=[['fridge','Fridge','🧊'],['pantry','Pantry','🥫'],['freezer','Freezer','❄️']];
  function vPantry(){const soon=soonItems(3),low=lowItems(),stock=S.items.filter(i=>(babyOn()||!i.baby)&&itemStock(i)>0&&!i.finished);
   head('Pantry','stash','Know what you have',stock.length,'in stock');
-  const dtag=i=>{const d=daysTo(i.exp);return `<span class="dl ${d<=0?'red':d<=2?'amb':''}">${dLabel(d)}</span>`};
+  const dtag=i=>{const d=daysTo(i.exp);return `<span class="dl ${d<=0?'red':d<=2?'amb':''}">${goalDay(d)}</span>`};
   const alerts=soon.length?`<div class="hz"><div class="strip"></div><div class="in2"><h3>⚠ Use soon <i>· ${soon.length}</i></h3></div><div style="padding:0 14px 6px">${soon.map(i=>`<div class="pr"><div class="bd"><div class="gta" style="font-size:18px;font-weight:600">${esc(i.name)}</div><div class="sb" style="font-size:12.5px;color:#a7b0c8;margin-top:3px">${dtag(i)}${LOCN[i.loc]||'—'} · ${+itemStock(i).toFixed(2)} ${esc(i.unit||'')}</div></div><button class="sbtn o" data-use="${i.id}">Used</button><button class="sbtn" data-toss="${i.id}">Tossed</button></div>`).join('')}</div></div>`:`<div class="panel blue"><div class="gta" style="font-size:18px">✓ Nothing expiring soon</div><div class="hint">Everything in the house is fresh for 3+ days.</div></div>`;
   const lowH=low.length?`<div class="hq-sec">Running low<span>${low.length}</span></div><div class="panel">${low.map(i=>{const on=S.shop.some(x=>!x.done&&gkey(x.name)===gkey(i.name));return `<div class="pr"><div class="bd"><div class="gta" style="font-size:17px;font-weight:600">${esc(i.name)}</div><div class="sb" style="font-size:12.5px;color:#a7b0c8">Have ${+itemStock(i).toFixed(2)} ${esc(i.unit||'')}</div></div>${on?'<span class="dl">On list</span>':`<button class="sbtn" data-addlow="${i.id}">+ List</button>`}</div>`}).join('')}</div>`:'';
   const by=LOCS.map(([k,l,ic])=>[k,l,ic,stock.filter(i=>(i.loc||shelfFor(i.name,i.cat).loc)===k).sort((a,b)=>(a.exp||'9')>(b.exp||'9')?1:-1)]).filter(x=>x[3].length);
@@ -382,7 +587,7 @@ export function demoBackend(){const K='afmDemoHQ',day=(n)=>{const x=new Date();x
   spend:[{id:'p1',kind:'hh',who:'wife',amt:94.2,cat:'groceries',note:'🛒 Aldi trip',store:'Aldi',date:day(-3),at:now-3*864e5,ym},{id:'p2',kind:'hh',who:'oscar',amt:48.5,cat:'gas',note:'Shell',date:day(-2),at:now-2*864e5,ym},{id:'p3',kind:'hh',who:'wife',amt:36.8,cat:'eat',note:'Chick-fil-A',date:day(-1),at:now-864e5,ym},{id:'p4',who:'oscar',amt:42,cat:'tools',note:'Router bit set',at:now-5*864e5,ym},{id:'p5',who:'wife',amt:29,cat:'clothes',note:'Target run',at:now-4*864e5,ym},{id:'p6',kind:'hh',who:'oscar',amt:127.4,cat:'groceries',note:'🛒 Walmart trip',store:'Walmart',date:day(-6),at:now-6*864e5,ym}],
   bills:[{id:'b1',name:'Rent',amt:1650,due:1,freq:'monthly',paid:{[ym]:1}},{id:'b2',name:'Electric',amt:142,due:(+day(0).slice(8)+3)>28?28:+day(0).slice(8)+3,freq:'monthly',paid:{}},{id:'b3',name:'Internet',amt:70,due:(+day(0).slice(8)+7)>28?28:+day(0).slice(8)+7,freq:'monthly',paid:{},auto:true},{id:'b4',name:'Truck payment',amt:610,due:26,freq:'monthly',paid:{}}],
   logs:[],wait:[],
-  meta:{settings:{babyLog:false,hb:{setup:1,income:[{id:'n1',who:'oscar',amt:2300,freq:'biweekly',next:day(4)},{id:'n2',who:'wife',amt:1700,freq:'biweekly',next:day(9)}],limits:{groceries:700,baby:0,gas:220,eat:200,house:150,health:80,gifts:60,other:100},goal:{name:'Family vacation',target:3000,saved:1150,monthly:150}},pb:{oscar:{on:true,amt:250},wife:{on:true,amt:200}}},grocmem:{}}});
+  meta:{settings:{babyLog:false,hb:{setup:1,income:[{id:'n1',who:'oscar',amt:2300,freq:'biweekly',next:day(4)},{id:'n2',who:'wife',amt:1700,freq:'biweekly',next:day(9)}],limits:{groceries:700,baby:0,gas:220,eat:200,house:150,health:80,gifts:60,other:100},goal:{name:'Family vacation',target:3000,saved:1150,monthly:150}},pb:{oscar:{on:true,amt:250},wife:{on:true,amt:200}},pg:{oscar:{goals:[{id:'laptop',name:'Laptop for Arpero Woodworks',target:1500,saved:650,date:'',term:'short'}],sweep:'',gm:{}},wife:{goals:[{id:'wk1',name:'New camera',target:800,saved:800,date:'',term:'short'}],sweep:'',gm:{}},both:{goals:[{id:'bv1',name:'Family vacation',target:3000,saved:1150,date:'2027-06-15',term:'short'},{id:'bl1',name:'House down payment',target:25000,saved:6400,date:'2029-12-01',term:'long'},{id:'bl2',name:'Dream workshop build',target:12000,saved:2100,date:'',term:'long'}],sweep:'',gm:{}}}},grocmem:{}}});
  let D=JSON.parse(localStorage[K]||'null')||seed();if(D.meta.settings.pb)D.meta.settings.pb=D.meta.settings.pb;
  const L={},LM={};const save=()=>{localStorage[K]=JSON.stringify(D)};
  const emit=n=>(L[n]||[]).forEach(f=>setTimeout(()=>f(D[n].map(x=>({...x})))));const emitM=n=>(LM[n]||[]).forEach(f=>setTimeout(()=>f({...D.meta[n]})));

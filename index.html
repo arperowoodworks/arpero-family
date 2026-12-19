@@ -492,21 +492,23 @@ async function saveDraft(){keepDraft();if(!draft.title){$('#fT').focus();$('#fT'
  if(m.lat!=null)map.flyTo([m.lat,m.lng],15,{duration:.6});editing=null}
 
 /* ---------- stats & menu ---------- */
-$('#scoreBtn').onclick=statsSheet;$('#brandBtn').onclick=menuSheet;
+$('#scoreBtn').onclick=()=>hq?hq.open('score'):statsSheet();$('#brandBtn').onclick=menuSheet;
 function statsSheet(){const box=k=>{const s=stats(k),r=s.rank,pct=r.next?Math.min(100,(s.pts-r.at)/(r.next[0]-r.at)*100):100;
  return `<div class="who"><span class="av ${k==='wife'?'':'blue'}" style="width:34px;height:34px;font-size:19px">${INI[k]}</span><div><div class="gta">${nm(k)}</div><div class="rk2">${r.name}</div></div></div>
  <div class="stats"><div class="stat"><b>${s.n}</b><span>Missions passed</span></div><div class="stat"><b>${s.pts.toLocaleString()}</b><span>Respect</span></div><div class="stat"><b>${s.st}🔥</b><span>Day streak</span></div></div>
  <div class="bar2"><i style="width:${pct}%"></i></div><div class="hint">${r.next?(r.next[0]-s.pts).toLocaleString()+' respect to '+r.next[1]:'Max rank. Legend status.'}</div>`};
  sheet('stats',`<h2>Stats</h2>${box(S.me)}${box(other(S.me))}`)}
 function menuSheet(){sheet('menu',`<h2>Arpero <em>Family</em></h2><div class="hint">${DEMO?'Demo mode · nothing is saved to the cloud':'Signed in as '+esc(store.email||'')}</div>
- <div class="menu"><button id="mAlerts">🔔 <span>Mission alerts<small>${pushState()==='on'?'On for this phone':'Get a notification for every new mission'}</small></span></button><button id="mStats">📊 <span>Stats<small>Missions passed, respect, streaks</small></span></button>
+ <div class="menu"><button id="mAlerts">🔔 <span>Mission alerts<small>${pushState()==='on'?'On for this phone':'Get a notification for every new mission'}</small></span></button><button id="mScore">🏆 <span>Scoreboard<small>Team respect, crew rank, Oscar &amp; Kerissa</small></span></button>
+ <button id="mGoals">🎯 <span>Goals<small>Short-term &amp; long-term family goals</small></span></button>
+ <button id="mStats">📊 <span>Stats<small>Missions passed, respect, streaks</small></span></button>
  <button id="mGroc">🛒 <span>Groceries<small>Shopping list · Aldi, Walmart, either</small></span></button>
  <button id="mPan">🥫 <span>Pantry<small>What you have · use soon alerts</small></span></button>
  <button id="mCash">💵 <span>Cash<small>Budget, bills, personal spending</small></span></button>
  <a href="classic/">🗂️ <span>Classic app<small>The old Arpero Family app · same data, full features</small></span></a>
  <button id="mSound">${S.sound?'🔊':'🔇'} <span>Mission sounds: ${S.sound?'On':'Off'}</span></button>
  ${DEMO?`<button id="mSwap">🔁 <span>View as ${nm(other(S.me))}<small>Demo only</small></span></button><button id="mReset">↺ <span>Reset demo</span></button><a href="./">🔑 <span>Exit demo · sign in</span></a>`:`<button id="mOut">↩︎ <span>Sign out</span></button>`}</div>`);
- $('#mAlerts').onclick=alertsSheet;$('#mStats').onclick=statsSheet;$('#mGroc').onclick=()=>{closeSheet();hq&&hq.open('groc')};$('#mPan').onclick=()=>{closeSheet();hq&&hq.open('pantry')};$('#mCash').onclick=()=>{closeSheet();hq&&hq.open('cash')};$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
+ $('#mAlerts').onclick=alertsSheet;$('#mScore').onclick=()=>{closeSheet();hq&&hq.open('score')};$('#mGoals').onclick=()=>{closeSheet();hq&&hq.open('goals')};$('#mStats').onclick=statsSheet;$('#mGroc').onclick=()=>{closeSheet();hq&&hq.open('groc')};$('#mPan').onclick=()=>{closeSheet();hq&&hq.open('pantry')};$('#mCash').onclick=()=>{closeSheet();hq&&hq.open('cash')};$('#mSound').onclick=()=>{S.sound=!S.sound;localStorage.afmSound=S.sound?'on':'off';menuSheet()};
  if(DEMO){$('#mSwap').onclick=()=>{location.search='?demo=1&as='+other(S.me)};$('#mReset').onclick=()=>{localStorage.removeItem('afmDemo');localStorage.removeItem('afmDemoHQ');localStorage.removeItem('afmQP');localStorage.removeItem('afmSeen');location.reload()}}
  else $('#mOut').onclick=()=>store.signOut()}
 
@@ -566,8 +568,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 
 /* ---------- data ---------- */
 $('#hqBtn').onclick=()=>hq?hq.open(localStorage.afmTab||'groc'):toastMsg('Loading…','Groceries, pantry and cash are still starting up.');
-async function startHQ(real){if(hq)return;try{const mod=await import('./hq.js?v=2');const data=DEMO?mod.demoBackend():real;
- hq=await mod.init({DEMO,data,onCreated:missionAlert,me:()=>S.me,nm,esc,uid,other,sheet,closeSheet,toastMsg,buzz,store,getMission:id=>S.list.find(x=>x.id===id),onChange:()=>render(true)});render(true)}catch(e){console.error('hq',e)}}
+async function startHQ(real){if(hq)return;try{const mod=await import('./hq.js?v=3');const data=DEMO?mod.demoBackend():real;
+ hq=await mod.init({DEMO,data,onCreated:missionAlert,me:()=>S.me,nm,esc,uid,other,sheet,closeSheet,toastMsg,buzz,store,getMission:id=>S.list.find(x=>x.id===id),onChange:()=>render(true),missions:()=>S.list});render(true)}catch(e){console.error('hq',e)}}
 function onData(list){const prev=new Set(S.list.map(m=>m.id));S.list=list.filter(m=>m&&m.id&&m.title);
  if(S.loaded){const fresh=S.list.filter(m=>!prev.has(m.id)&&m.to===S.me&&m.status==='new');if(fresh[0])toastQuest(fresh[0])}
  else{const unseen=S.list.filter(isNew);if(unseen.length)setTimeout(()=>toastQuest(unseen[0]),900)}
